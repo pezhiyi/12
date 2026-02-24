@@ -1,0 +1,191 @@
+{
+  "_variant_summary": {
+    "id": "triple",
+    "subject_count": 3,
+    "reference_image": "../references/triple_example.png",
+
+    "trigger": {
+      "field": "subject_count",
+      "operator": "==",
+      "value": 3
+    },
+
+    "layout_type": "inverted_triangle",
+    "key_params": {
+      "subjects": [
+        { "id": "subject_a", "anchor": [0.50, 0.38], "scale": 0.33, "z_index": 5, "role": "focal_point" },
+        { "id": "subject_b", "anchor": [0.33, 0.60], "scale": 0.30, "z_index": 3 },
+        { "id": "subject_c", "anchor": [0.67, 0.60], "scale": 0.30, "z_index": 4 }
+      ],
+      "min_gap": 0.02
+    },
+
+    "overrides": {
+      "normalization.enabled": true,
+      "normalization.factor_clamp": [0.85, 1.15],
+      "validation.overlap_threshold": 0.10,
+      "validation.subject_ratio.max": 0.25,
+      "text.headers[header_circle].path.radius": 330,
+      "text.headers[header_circle].style.font_size": 40,
+      "text.headers[header_top].path.radius": 390,
+      "text.headers[header_top].style.font_size": 48
+    },
+
+    "adjustments": [
+      {
+        "trigger": "bottom_subjects_exceed_safe_area",
+        "action": "move_up",
+        "target": "layout.subjects[].anchor[1]",
+        "step": -0.03
+      },
+      {
+        "trigger": "top_subject_overlaps_bottom",
+        "action": "increase_vertical_gap",
+        "target": "layout.subjects[0].anchor[1]",
+        "step": -0.02
+      },
+      {
+        "trigger": "three_heads_crowded",
+        "action": "scale_down_all",
+        "target": "layout.subjects[].scale",
+        "multiplier": 0.9
+      }
+    ]
+  },
+
+  "layout": {
+    "arrangement": "inverted_triangle",
+    "min_gap": 0.02,
+    "subjects": [
+      {
+        "id": "subject_a",
+        "label": "宠物A（上方/焦点）",
+        "scale": 0.33,
+        "scale_range": [0.25, 0.40],
+        "anchor": [0.50, 0.38],
+        "anchor_bounds": {
+          "x": [0.38, 0.62],
+          "y": [0.28, 0.48]
+        },
+        "z_index": 5,
+        "extraction": {
+          "mode": "auto",
+          "hint": "head",
+          "recommended_model": "birefnet",
+          "fallback_model": "rembg",
+          "feather": 1,
+          "post_process": {
+            "smooth_edge": true,
+            "fill_holes": true
+          }
+        }
+      },
+      {
+        "id": "subject_b",
+        "label": "宠物B（左下）",
+        "scale": 0.30,
+        "scale_range": [0.22, 0.36],
+        "anchor": [0.33, 0.60],
+        "anchor_bounds": {
+          "x": [0.20, 0.45],
+          "y": [0.50, 0.68]
+        },
+        "z_index": 3,
+        "extraction": {
+          "mode": "auto",
+          "hint": "head",
+          "recommended_model": "birefnet",
+          "fallback_model": "rembg",
+          "feather": 1,
+          "post_process": {
+            "smooth_edge": true,
+            "fill_holes": true
+          }
+        }
+      },
+      {
+        "id": "subject_c",
+        "label": "宠物C（右下）",
+        "scale": 0.30,
+        "scale_range": [0.22, 0.36],
+        "anchor": [0.67, 0.60],
+        "anchor_bounds": {
+          "x": [0.55, 0.80],
+          "y": [0.50, 0.68]
+        },
+        "z_index": 4,
+        "extraction": {
+          "mode": "auto",
+          "hint": "head",
+          "recommended_model": "birefnet",
+          "fallback_model": "rembg",
+          "feather": 1,
+          "post_process": {
+            "smooth_edge": true,
+            "fill_holes": true
+          }
+        }
+      }
+    ]
+  },
+
+  "text_overrides": {
+    "header_circle": {
+      "path": {
+        "radius": 330
+      },
+      "style": {
+        "font_size": 40
+      }
+    },
+    "header_top": {
+      "path": {
+        "radius": 390,
+        "arc_angle": 100
+      },
+      "style": {
+        "font_size": 48
+      }
+    }
+  },
+
+  "normalization_overrides": {
+    "enabled": true,
+    "factor_clamp": [0.85, 1.15],
+    "visual_area_target": 0.08
+  },
+
+  "validation_overrides": {
+    "subject_ratio": {
+      "min": 0.05,
+      "max": 0.25
+    },
+    "overlap_threshold": 0.10
+  },
+
+  "pipeline_overrides": {
+    "normalize": {
+      "config": {
+        "strict_balance": true,
+        "max_size_diff_percent": 15
+      }
+    },
+    "placement": {
+      "config": {
+        "collision_detection": true,
+        "min_face_visibility": 0.8
+      }
+    }
+  },
+
+  "agent_notes": {
+    "quality_checklist": [
+      "三个头部是否都完整可见（尤其是下方两个的顶部）",
+      "倒三角构图是否稳定平衡",
+      "三个头的大小是否协调（A 可略大，B/C 应接近）",
+      "整体是否在圆形安全区域内",
+      "圆环文字是否与头部有足够间距",
+      "与参考图整体风格是否一致"
+    ]
+  }
+}

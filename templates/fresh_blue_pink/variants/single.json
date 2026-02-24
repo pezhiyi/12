@@ -1,0 +1,161 @@
+{
+  "_variant_summary": {
+    "id": "single",
+    "subject_count": 1,
+    "reference_image": "../references/single_example.png",
+    "trigger": {
+      "field": "subject_count",
+      "operator": "==",
+      "value": 1
+    },
+    "layout_type": "center",
+    "key_params": {
+      "subjects": [
+        {
+          "id": "subject_1",
+          "anchor": [0.5, 0.5],
+          "scale": 0.62,
+          "z_index": 5
+        }
+      ]
+    },
+    "overrides": {
+      "normalization.enabled": false
+    }
+  },
+  "layout": {
+    "arrangement": "center",
+    "subjects": [
+      {
+        "id": "subject_1",
+        "label": "主体A",
+        "scale": 0.62,
+        "scale_range": [
+          0.4,
+          0.75
+        ],
+        "anchor": [0.5, 0.5],
+        "anchor_bounds": {
+          "x": [
+            0.21,
+            0.82
+          ],
+          "y": [
+            0.16,
+            0.84
+          ]
+        },
+        "z_index": 5,
+        "extraction": {
+          "mode": "auto",
+          "hint": "Head",
+          "recommended_model": "birefnet",
+          "fallback_model": "rembg",
+          "feather": 1,
+          "post_process": {
+            "smooth_edge": true,
+            "fill_holes": true
+          }
+        }
+      }
+    ]
+  },
+  "text_overrides": {},
+  "normalization_overrides": {
+    "enabled": false
+  },
+  "validation_overrides": {
+    "subject_ratio": {
+      "min": 0.15,
+      "max": 0.55
+    },
+    "overlap_threshold": null
+  },
+  "agent_notes": {
+    "design_intent": "单主体布局，主体应完整、居中、清晰。",
+    "quality_checklist": [
+      "主体是否完整（无裁切、无遮挡）",
+      "边缘是否自然（无硬边、无锯齿）",
+      "位置是否符合预期（居中或按布局配置）",
+      "与参考图风格是否一致",
+      "文字是否清晰可读（如有）",
+      "整体构图是否平衡协调"
+    ]
+  },
+  "reference_subjects_info": [
+    {
+      "subject_index": 1,
+      "name": "主体图片",
+      "original_size": {
+        "width": 1503,
+        "height": 1336,
+        "unit": "px"
+      },
+      "display_size": {
+        "width": 552,
+        "height": 491,
+        "unit": "px"
+      },
+      "scale": {
+        "x": 0.37,
+        "y": 0.37
+      },
+      "position": {
+        "left": 531,
+        "top": 507,
+        "unit": "px"
+      },
+      "position_percent": {
+        "left": 52,
+        "top": 49,
+        "unit": "%"
+      },
+      "center": {
+        "x": 807,
+        "y": 752,
+        "unit": "px"
+      },
+      "center_percent": {
+        "x": 50,
+        "y": 50,
+        "unit": "%"
+      },
+      "size_percent": {
+        "width": 54,
+        "height": 48,
+        "unit": "%"
+      },
+      "bounding_rect": {
+        "left": 195,
+        "top": 192,
+        "width": 671,
+        "height": 630,
+        "unit": "px"
+      },
+      "area_ratio": {
+        "value": 25.85,
+        "unit": "%"
+      },
+      "rotation": 343,
+      "flip": {
+        "horizontal": false,
+        "vertical": false
+      },
+      "opacity": 1
+    }
+  ],
+  "reference_subject_count": 1,
+  "canvas_info": {
+    "width": 1024,
+    "height": 1024
+  },
+  "agent_placement_usage": {
+    "primary": "使用 reference_subjects_info 数组中每个主体的 center_percent 和 area_ratio 作为放置参考",
+    "positioning": "将每个主体的视觉中心定位到对应的 center_percent 百分比位置",
+    "scaling": "调整每个主体的大小使其面积占比接近对应的 area_ratio.value",
+    "tolerance": {
+      "position": "±5%",
+      "area_ratio": "±3%"
+    }
+  }
+}

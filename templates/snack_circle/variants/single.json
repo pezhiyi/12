@@ -1,0 +1,120 @@
+{
+  "_variant_summary": {
+    "id": "single",
+    "subject_count": 1,
+    "reference_image": "../references/single_example.png",
+    "trigger": {
+      "field": "subject_count",
+      "operator": "==",
+      "value": 1
+    },
+    "layout_type": "center",
+    "extraction_method": "background_detection",
+    "extraction_api": "/api/basic-remove-bg",
+    "key_params": {
+      "subjects": [
+        {
+          "id": "subject_1",
+          "anchor": [
+            0.5,
+            0.46
+          ],
+          "scale": 0.55,
+          "z_index": 5
+        }
+      ]
+    },
+    "overrides": {
+      "normalization.enabled": false
+    }
+  },
+  "layout": {
+    "arrangement": "center",
+    "subjects": [
+      {
+        "id": "subject_1",
+        "label": "主体A",
+        "scale": 0.55,
+        "scale_range": [
+          0.07,
+          0.7
+        ],
+        "anchor": [
+          0.5,
+          0.46
+        ],
+        "anchor_bounds": {
+          "x": [
+            0.2,
+            0.83
+          ],
+          "y": [
+            0.16,
+            0.75
+          ]
+        },
+        "z_index": 5,
+        "extraction": {
+          "mode": "auto",
+          "hint": "Head",
+          "recommended_model": "birefnet",
+          "fallback_model": "rembg",
+          "feather": 0,
+          "post_process": {
+            "smooth_edge": true,
+            "fill_holes": true
+          },
+          "method": "background_detection",
+          "model": "851-labs/background-remover",
+          "api": "/api/basic-remove-bg",
+          "threshold": 0,
+          "high_quality": true,
+          "use_detected_background": true,
+          "detected_background_rgb": [
+            254,
+            254,
+            254
+          ]
+        }
+      }
+    ]
+  },
+  "extraction_config": {
+    "method": "background_detection",
+    "model": "851-labs/background-remover",
+    "api": "/api/basic-remove-bg",
+    "config": {
+      "threshold": 0,
+      "high_quality": true,
+      "use_detected_background": true,
+      "detected_background_rgb": [
+        254,
+        254,
+        254
+      ],
+      "feather": 0
+    }
+  },
+  "text_overrides": {},
+  "normalization_overrides": {
+    "enabled": false
+  },
+  "validation_overrides": {
+    "subject_ratio": {
+      "min": 0.15,
+      "max": 0.55
+    },
+    "overlap_threshold": null
+  },
+  "agent_notes": {
+    "design_intent": "宠物半身 带脖子",
+    "quality_checklist": [
+      "主体是否完整（无裁切、无遮挡）",
+      "边缘是否自然（无硬边、无锯齿）",
+      "位置是否符合预期（居中或按布局配置）",
+      "与参考图风格是否一致",
+      "文字是否清晰可读（如有）",
+      "整体构图是否平衡协调"
+    ]
+  }
+}

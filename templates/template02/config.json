@@ -1,0 +1,475 @@
+{
+  "$schema": "../_schema.json",
+  "id": "template02",
+  "name": "多头文字徽章",
+  "name_en": "Multi-Header Badge",
+  "version": "1.0",
+  "description": "支持多个文字头样式的徽章模板，适合宠物写真和纪念照",
+  "tags": ["宠物", "徽章", "多头文字", "圆形", "弧形"],
+  "author": "auto-design",
+  "created": "2026-02-05",
+  "updated": "2026-02-05",
+
+  "canvas": {
+    "width": 1024,
+    "height": 1024,
+    "aspect_ratio": "1:1",
+    "background_color": "#FFFFFF",
+    "safe_area": {
+      "margin": 50,
+      "padding": 20
+    }
+  },
+
+  "layers": {
+    "order": ["background", "overlay", "subjects", "frame", "text", "decorations", "effects"],
+    
+    "background": {
+      "path": "backgrounds/base.png",
+      "z_index": 0,
+      "type": "circle",
+      "fit": "cover",
+      "description": "粉色圆形背景"
+    },
+    
+    "overlay": {
+      "path": "backgrounds/overlay.png",
+      "z_index": 1,
+      "enabled": false,
+      "blend_mode": "multiply",
+      "opacity": 0.8
+    },
+    
+    "frame": {
+      "path": "elements/frames/circle_frame.png",
+      "z_index": 5,
+      "enabled": true,
+      "anchor": [0.5, 0.5],
+      "scale": 1.0
+    },
+    
+    "decorations": [
+      {
+        "id": "hearts_left",
+        "path": "elements/decorations/hearts.png",
+        "z_index": 6,
+        "anchor": [0.15, 0.3],
+        "scale": 0.15,
+        "rotation": -15,
+        "enabled": true
+      },
+      {
+        "id": "hearts_right",
+        "path": "elements/decorations/hearts.png",
+        "z_index": 6,
+        "anchor": [0.85, 0.3],
+        "scale": 0.15,
+        "rotation": 15,
+        "enabled": true
+      },
+      {
+        "id": "stars",
+        "path": "elements/decorations/stars.png",
+        "z_index": 7,
+        "anchor": [0.5, 0.1],
+        "scale": 0.2,
+        "opacity": 0.8,
+        "enabled": false
+      }
+    ],
+    
+    "effects": {
+      "path": "elements/effects/glow.png",
+      "z_index": 10,
+      "blend_mode": "screen",
+      "opacity": 0.4,
+      "enabled": false
+    }
+  },
+
+  "layouts": {
+    "single": {
+      "subject_a": {
+        "scale": 0.45,
+        "scale_range": [0.35, 0.55],
+        "anchor": [0.5, 0.5],
+        "anchor_bounds": {
+          "x": [0.3, 0.7],
+          "y": [0.35, 0.65]
+        },
+        "z_index": 3
+      }
+    },
+    
+    "double": {
+      "subject_a": {
+        "scale": 0.28,
+        "scale_range": [0.2, 0.4],
+        "anchor": [0.36, 0.50],
+        "anchor_bounds": {
+          "x": [0.2, 0.5],
+          "y": [0.35, 0.65]
+        },
+        "z_index": 3
+      },
+      "subject_b": {
+        "scale": 0.32,
+        "scale_range": [0.22, 0.42],
+        "anchor": [0.64, 0.50],
+        "anchor_bounds": {
+          "x": [0.5, 0.8],
+          "y": [0.35, 0.65]
+        },
+        "z_index": 4
+      },
+      "global_scale": 1.0,
+      "group_center": [0.5, 0.53],
+      "min_gap": 0.05,
+      "arrangement": "horizontal"
+    },
+    
+    "triple": {
+      "subject_a": {
+        "scale": 0.25,
+        "scale_range": [0.18, 0.32],
+        "anchor": [0.25, 0.50],
+        "z_index": 3
+      },
+      "subject_b": {
+        "scale": 0.28,
+        "scale_range": [0.20, 0.35],
+        "anchor": [0.50, 0.45],
+        "z_index": 4
+      },
+      "subject_c": {
+        "scale": 0.25,
+        "scale_range": [0.18, 0.32],
+        "anchor": [0.75, 0.50],
+        "z_index": 3
+      },
+      "arrangement": "triangle"
+    }
+  },
+
+  "text": {
+    "enabled": true,
+    "default_preset": "badge_full",
+    
+    "headers": [
+      {
+        "id": "header_top_arc",
+        "type": "arc",
+        "position": "top",
+        "enabled": true,
+        "text": {
+          "default": "LOVE YOU",
+          "placeholder": "顶部弧形文字",
+          "max_length": 20
+        },
+        "style": {
+          "font": "Happy",
+          "font_size": 56,
+          "font_weight": "normal",
+          "color": "#FFFFFF",
+          "stroke_color": "#FF69B4",
+          "stroke_width": 2,
+          "letter_spacing": 8,
+          "shadow": {
+            "enabled": true,
+            "color": "#00000033",
+            "blur": 4,
+            "offset": [2, 2]
+          }
+        },
+        "path": {
+          "radius": 420,
+          "start_offset": 15,
+          "end_offset": 85,
+          "direction": "clockwise",
+          "arc_angle": 140
+        },
+        "transform": {
+          "offset_x": 0,
+          "offset_y": -30
+        }
+      },
+      
+      {
+        "id": "header_circle_inner",
+        "type": "circle",
+        "position": "center",
+        "enabled": true,
+        "text": {
+          "default": "小满 小满 小满 小满 小满 小满 小满 小满",
+          "repeat": true,
+          "separator": " "
+        },
+        "style": {
+          "font": "AaHuanLeBao",
+          "font_size": 42,
+          "color": "#F5A9B8",
+          "stroke_color": "#FFFFFF",
+          "stroke_width": 1,
+          "letter_spacing": 2
+        },
+        "path": {
+          "radius": 340,
+          "direction": "clockwise",
+          "start_offset": 0
+        }
+      },
+      
+      {
+        "id": "header_circle_outer",
+        "type": "circle",
+        "position": "center",
+        "enabled": false,
+        "text": {
+          "default": "★ FOREVER ★ TOGETHER ★ ALWAYS ★ BELOVED ★",
+          "repeat": false
+        },
+        "style": {
+          "font": "Microsoft YaHei",
+          "font_size": 28,
+          "color": "#D4AF37",
+          "letter_spacing": 4
+        },
+        "path": {
+          "radius": 400,
+          "direction": "clockwise",
+          "start_offset": 0
+        }
+      },
+      
+      {
+        "id": "header_bottom_arc",
+        "type": "arc",
+        "position": "bottom",
+        "enabled": true,
+        "text": {
+          "default": "FOREVER",
+          "placeholder": "底部弧形文字",
+          "max_length": 15
+        },
+        "style": {
+          "font": "Microsoft YaHei",
+          "font_size": 48,
+          "font_weight": "bold",
+          "color": "#D4AF37",
+          "stroke_color": "#8B6914",
+          "stroke_width": 1,
+          "letter_spacing": 10
+        },
+        "path": {
+          "radius": 380,
+          "start_offset": 55,
+          "end_offset": 95,
+          "direction": "counterclockwise",
+          "arc_angle": 80
+        },
+        "transform": {
+          "offset_x": 0,
+          "offset_y": 25
+        }
+      },
+      
+      {
+        "id": "header_wave",
+        "type": "wave",
+        "position": "bottom",
+        "enabled": false,
+        "text": {
+          "default": "Happy Birthday to You"
+        },
+        "style": {
+          "font": "Happy",
+          "font_size": 36,
+          "color": "#FFD700",
+          "stroke_color": "#FFA500",
+          "stroke_width": 1
+        },
+        "path": {
+          "amplitude": 25,
+          "frequency": 3,
+          "width": 700
+        },
+        "transform": {
+          "offset_y": 80
+        }
+      },
+      
+      {
+        "id": "header_line_subtitle",
+        "type": "line",
+        "position": "bottom",
+        "enabled": false,
+        "text": {
+          "default": "2026.02.05",
+          "placeholder": "日期或副标题"
+        },
+        "style": {
+          "font": "Microsoft YaHei",
+          "font_size": 24,
+          "color": "#888888",
+          "letter_spacing": 2
+        },
+        "transform": {
+          "offset_y": 120
+        }
+      }
+    ],
+    
+    "presets": {
+      "simple": {
+        "description": "简约风格 - 仅内圈文字",
+        "headers": ["header_circle_inner"]
+      },
+      "badge_top": {
+        "description": "顶部徽章 - 顶部弧形+内圈",
+        "headers": ["header_top_arc", "header_circle_inner"]
+      },
+      "badge_bottom": {
+        "description": "底部徽章 - 内圈+底部弧形",
+        "headers": ["header_circle_inner", "header_bottom_arc"]
+      },
+      "badge_full": {
+        "description": "完整徽章 - 顶部+内圈+底部",
+        "headers": ["header_top_arc", "header_circle_inner", "header_bottom_arc"]
+      },
+      "double_circle": {
+        "description": "双圈文字 - 内外两圈",
+        "headers": ["header_circle_inner", "header_circle_outer"]
+      },
+      "playful": {
+        "description": "活泼风格 - 内圈+波浪",
+        "headers": ["header_circle_inner", "header_wave"]
+      },
+      "commemorative": {
+        "description": "纪念风格 - 完整徽章+日期",
+        "headers": ["header_top_arc", "header_circle_inner", "header_bottom_arc", "header_line_subtitle"]
+      }
+    }
+  },
+
+  "constraints": {
+    "general": {
+      "anchor_x": [0.2, 0.8],
+      "anchor_y": [0.25, 0.75]
+    },
+    "circle": {
+      "anchor_x": [0.30, 0.70],
+      "anchor_y": [0.42, 0.62],
+      "description": "圆形背景时主体需要在中心区域"
+    },
+    "safe_zone": {
+      "enabled": true,
+      "margin": 0.1,
+      "description": "主体不能超出画布10%边距"
+    }
+  },
+
+  "normalization": {
+    "enabled": true,
+    "factor_clamp": [0.75, 1.25],
+    "scale_clamp": [0.65, 1.0],
+    "circle_factor_clamp": [0.80, 1.20],
+    "visual_area_target": 0.15,
+    "description": "多主体视觉面积归一化参数"
+  },
+
+  "validation": {
+    "subject_ratio": {
+      "min": 0.15,
+      "max": 0.6,
+      "description": "主体占画布面积比例"
+    },
+    "alpha_ratio": {
+      "min": 0.05,
+      "max": 0.6,
+      "circle_min": 0.08,
+      "circle_max": 0.45,
+      "description": "抠图后非透明像素比例"
+    },
+    "overlap_threshold": 0.1,
+    "max_connected_component_ratio": 0.8,
+    "aspect_ratio": {
+      "min": 0.6,
+      "max": 1.8,
+      "circle_min": 0.7,
+      "circle_max": 1.6,
+      "description": "主体长宽比限制"
+    },
+    "quality": {
+      "min_resolution": [256, 256],
+      "max_resolution": [4096, 4096],
+      "min_dpi": 72
+    }
+  },
+
+  "intent_mapping": {
+    "大一点": { "param": "scale", "delta": 0.05 },
+    "小一点": { "param": "scale", "delta": -0.05 },
+    "大很多": { "param": "scale", "delta": 0.10 },
+    "小很多": { "param": "scale", "delta": -0.10 },
+    "往左移": { "param": "anchor_x", "delta": -0.05 },
+    "往右移": { "param": "anchor_x", "delta": 0.05 },
+    "往上移": { "param": "anchor_y", "delta": -0.05 },
+    "往下移": { "param": "anchor_y", "delta": 0.05 },
+    "左边大一点": { "target": "subject_a", "param": "scale", "delta": 0.05 },
+    "右边小一点": { "target": "subject_b", "param": "scale", "delta": -0.05 },
+    "文字大一点": { "target": "text", "param": "font_size", "delta": 4 },
+    "文字小一点": { "target": "text", "param": "font_size", "delta": -4 },
+    "顶部文字大一点": { "target": "header_top_arc", "param": "font_size", "delta": 4 },
+    "底部文字小一点": { "target": "header_bottom_arc", "param": "font_size", "delta": -4 },
+    "圆圈文字粉色": { "target": "header_circle_inner", "param": "color", "value": "#FFB6C1" },
+    "圆圈文字白色": { "target": "header_circle_inner", "param": "color", "value": "#FFFFFF" },
+    "显示波浪文字": { "target": "header_wave", "param": "enabled", "value": true },
+    "隐藏底部文字": { "target": "header_bottom_arc", "param": "enabled", "value": false }
+  },
+
+  "fix_rules": {
+    "SUBJECT_TOO_SMALL": {
+      "action": "scale",
+      "params": { "delta": 0.1 },
+      "max_attempts": 3
+    },
+    "SUBJECT_TOO_LARGE": {
+      "action": "scale",
+      "params": { "delta": -0.1 },
+      "max_attempts": 3
+    },
+    "SUBJECT_OVERLAP": {
+      "action": "adjust_anchor",
+      "strategy": "spread",
+      "params": { "min_gap": 0.05 }
+    },
+    "OUT_OF_BOUNDS": {
+      "action": "clamp_anchor",
+      "params": { "use_constraints": true }
+    },
+    "ASPECT_RATIO_INVALID": {
+      "action": "reject",
+      "message": "图片比例不符合模板要求，建议裁剪后重试"
+    }
+  },
+
+  "output": {
+    "format": "png",
+    "quality": 95,
+    "resolution": {
+      "default": [1024, 1024],
+      "high": [2048, 2048],
+      "print": [3000, 3000]
+    },
+    "naming": {
+      "pattern": "{session_id}_{mode}_{preset}_v{version}.png",
+      "example": "001_double_badge_full_v003.png"
+    },
+    "watermark": {
+      "enabled": false,
+      "text": "auto-design",
+      "position": "bottom_right",
+      "opacity": 0.3
+    }
+  }
+}

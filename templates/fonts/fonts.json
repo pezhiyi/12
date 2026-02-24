@@ -1,0 +1,57 @@
+{
+  "default": "Microsoft YaHei",
+  "zh": "Microsoft YaHei",
+  "en": "Arial",
+  "ru": "Arial",
+  "ja": "Microsoft YaHei",
+  "available": {
+    "msyh.ttc": "Microsoft YaHei (微软雅黑)",
+    "simhei.ttf": "SimHei (黑体)",
+    "happy.ttf": "Happy (开心体)",
+    "AaHuanLeBao-2.ttf": "Aa欢乐堡 (手写/活泼)"
+  },
+  "styles": {
+    "qingxin": {
+      "font": "Microsoft YaHei",
+      "size": 48,
+      "color": "#FFFFFF"
+    },
+    "elegant": {
+      "font": "SimHei",
+      "size": 42,
+      "color": "#D4AF37"
+    },
+    "playful": {
+      "font": "Microsoft YaHei",
+      "size": 52,
+      "color": "#FF6B6B"
+    },
+    "pink": {
+      "font": "Microsoft YaHei",
+      "size": 48,
+      "color": "#F5A9B8"
+    },
+    "happy": {
+      "font": "Happy",
+      "size": 52,
+      "color": "#FFB6C1"
+    },
+    "huanglebao": {
+      "font": "AaHuanLeBao",
+      "size": 48,
+      "color": "#FF69B4"
+    }
+  },
+  "fontForRender": {
+    "happy": "happy.ttf",
+    "Happy": "happy.ttf",
+    "AaHuanLeBao": "AaHuanLeBao-2.ttf",
+    "Aa欢乐堡": "AaHuanLeBao-2.ttf"
+  },
+  "notes": [
+    "字体目录：templates/fonts/",
+    "已安装：msyh.ttc, simhei.ttf, happy.ttf, AaHuanLeBao-2.ttf",
+    "使用 --font 时可用：Microsoft YaHei, SimHei, Happy, AaHuanLeBao（或文件名不含扩展名）",
+    "支持 TTF, OTF, TTC, WOFF, WOFF2"
+  ]
+}

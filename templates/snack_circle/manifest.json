@@ -1,0 +1,21 @@
+{
+  "id": "snack_circle",
+  "version": "2.0",
+  "engine_compatible": true,
+  "dependencies_ok": true,
+  "dependencies": {
+    "models": [
+      "851-labs/background-remover",
+      "birefnet",
+      "google/nano-banana"
+    ],
+    "apis": [
+      "/api/basic-remove-bg",
+      "/api/biref-remove-bg",
+      "/api/flux-kontext-edit"
+    ]
+  },
+  "imported_at": "2026-02-15T03:07:44.457880Z",
+  "checksum": "110116f3642594b1",
+  "engine_version": "1.0"
+}

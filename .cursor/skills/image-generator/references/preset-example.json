@@ -1,0 +1,10 @@
+{
+  "_comment": "模板预设示例 - Agent 可根据模板类型加载不同预设",
+  
+  "model": "nano-banana",
+  "aspect_ratio": "1:1",
+  "out_dir": "outputs",
+  "output_format": "png",
+  
+  "_usage": "python edit.py --input photo.png --prompt '编辑指令' --config this_file.json"
+}

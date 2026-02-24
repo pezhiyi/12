@@ -1,0 +1,30 @@
+{
+  "presets": {
+    "qingxin": {
+      "name": "清新风格",
+      "headers": ["header_top", "header_circle"],
+      "color_theme": "pink"
+    },
+    "elegant": {
+      "name": "优雅风格",
+      "headers": ["header_top", "header_bottom"],
+      "color_theme": "pink"
+    },
+    "full": {
+      "name": "完整风格",
+      "headers": ["header_top", "header_circle", "header_bottom"],
+      "color_theme": "pink"
+    },
+    "minimal": {
+      "name": "极简风格",
+      "headers": ["header_circle"],
+      "color_theme": "pink"
+    }
+  },
+
+  "default_texts": {
+    "header_top": "LOVE YOU",
+    "header_circle": "小满",
+    "header_bottom": "FOREVER"
+  }
+}

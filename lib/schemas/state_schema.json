@@ -1,0 +1,215 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://auto-design.local/schemas/state.json",
+  "title": "Session State Schema",
+  "description": "会话状态文件 (state.json) 的 JSON Schema 定义",
+  "type": "object",
+  "required": ["session_id", "status", "created_at"],
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "description": "会话ID"
+    },
+    "template_id": {
+      "type": ["string", "null"],
+      "description": "模板ID（如 fresh_blue_pink）"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["created", "initialized", "processing", "completed", "error"],
+      "description": "会话状态"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "创建时间 (ISO 8601)"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "更新时间 (ISO 8601)"
+    },
+    "input": {
+      "type": "object",
+      "description": "输入信息",
+      "properties": {
+        "original_image": {
+          "type": ["string", "null"],
+          "description": "原始输入图片路径"
+        },
+        "image_size": {
+          "type": ["array", "null"],
+          "items": { "type": "integer" },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "图片尺寸 [width, height]"
+        },
+        "subject_type": {
+          "type": ["string", "null"],
+          "description": "主体类型（如 pet）"
+        }
+      }
+    },
+    "current_files": {
+      "type": "object",
+      "description": "当前有效文件（Agent 编辑时的起点）",
+      "properties": {
+        "extraction": {
+          "type": ["string", "null"],
+          "description": "当前有效的抠图结果"
+        },
+        "composition": {
+          "type": ["string", "null"],
+          "description": "当前有效的合成结果"
+        },
+        "text": {
+          "type": ["string", "null"],
+          "description": "当前有效的文字渲染结果"
+        },
+        "final": {
+          "type": ["string", "null"],
+          "description": "当前有效的最终输出"
+        }
+      }
+    },
+    "layers": {
+      "type": "object",
+      "description": "图层信息",
+      "properties": {
+        "subjects": {
+          "type": "array",
+          "description": "主体图层列表",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "source_file": { "type": ["string", "null"] },
+              "params": {
+                "type": "object",
+                "properties": {
+                  "scale": { "type": "number", "minimum": 0, "maximum": 2 },
+                  "anchor": {
+                    "type": "array",
+                    "items": { "type": "number" },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "rotation": { "type": "number" },
+                  "z_index": { "type": "integer" }
+                }
+              },
+              "extraction_info": {
+                "type": "object",
+                "properties": {
+                  "model": { "type": ["string", "null"] },
+                  "quality_score": { "type": ["number", "null"] }
+                }
+              }
+            }
+          }
+        },
+        "text_layers": {
+          "type": "array",
+          "description": "文字图层列表",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "content": { "type": ["string", "null"] },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "type": { "type": "string" },
+                  "font": { "type": "string" },
+                  "font_size": { "type": "integer" },
+                  "color": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "background": {
+          "type": ["object", "null"],
+          "properties": {
+            "source": { "type": "string" },
+            "size": {
+              "type": "array",
+              "items": { "type": "integer" },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        "frame": {
+          "type": ["object", "null"],
+          "properties": {
+            "source": { "type": "string" },
+            "enabled": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "pipeline_state": {
+      "type": "object",
+      "description": "流程执行状态",
+      "properties": {
+        "source": {
+          "type": ["string", "null"],
+          "description": "流程来源（如 template.pipeline.steps）"
+        },
+        "total_steps": {
+          "type": "integer",
+          "description": "总步骤数"
+        },
+        "completed_steps": {
+          "type": "array",
+          "description": "已完成的步骤列表",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "type": { "type": "string" },
+              "api": { "type": "string" },
+              "output": { "type": "string" },
+              "completed_at": { "type": "string", "format": "date-time" }
+            }
+          }
+        },
+        "current_step": {
+          "type": ["string", "null"],
+          "description": "当前执行步骤ID"
+        },
+        "last_step_output": {
+          "type": ["string", "null"],
+          "description": "最后步骤的输出文件"
+        }
+      }
+    },
+    "version": {
+      "type": "object",
+      "description": "版本信息",
+      "properties": {
+        "current": {
+          "type": "string",
+          "pattern": "^v\\d{3}$",
+          "description": "当前版本号（如 v001）"
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "总版本数"
+        }
+      }
+    },
+    "edit_context": {
+      "type": "object",
+      "description": "编辑上下文",
+      "properties": {
+        "can_edit_subject": { "type": "boolean" },
+        "can_edit_text": { "type": "boolean" },
+        "can_edit_position": { "type": "boolean" },
+        "last_instruction": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

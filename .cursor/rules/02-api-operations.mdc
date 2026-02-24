@@ -1,0 +1,159 @@
+---
+description: API 操作规范 - 图片编辑、抠图、生成的标准调用方式
+globs:
+alwaysApply: true
+---
+
+# API 操作规范
+
+> **强制规则**：所有图片编辑、抠图、生成操作必须通过定义的 API 调用方式执行。
+
+---
+
+## 一、核心原则
+
+### 1. 必须使用 Skill 脚本
+
+**禁止自己写脚本编辑图片**，必须调用已定义的 API/Skill：
+- `edit.py` - 智能编辑/抠图
+- `extract.py` - 高精度抠图
+- `enhance.py` - 图像增强
+
+### 2. 编辑 API 无透明背景（重要）
+
+编辑 API（nano-banana、nano-banana-pro、flux-2-pro 等）**无法输出透明背景**。
+
+**Prompt 禁止内容：**
+- ❌ 不要写 "transparent background"
+- ❌ 不要写 "remove background"
+- ❌ 不要写 "on transparent"
+- ❌ 不要期望输出 PNG 透明图
+
+**正确流程：**
+```
+编辑 API 输出（不透明）→ 重新抠图（birefnet 去背景）→ 合成 → 文字
+```
+
+❌ 禁止：编辑后直接拿不透明图参与合成
+❌ 禁止：在 prompt 中要求透明背景（API 不支持，会导致结果异常）
+
+### 3. 编辑后需判断是否调整放置
+
+编辑后图片的尺寸、宽高比、主体占比可能变化：
+- 变化明显 → 重新计算 scale/anchor
+- 变化不大 → 可沿用原参数
+- **禁止**：未判断就一律沿用
+
+---
+
+## 二、可用 API 模型（2026-02-06）
+
+| 操作类型 | 推荐模型 | 模型 ID | 费用 | 状态 |
+|---------|---------|---------|------|------|
+| 智能抠图/编辑 | nano-banana | `google/nano-banana` | $0.02 | ✅ |
+| 高精度抠图 | birefnet | `men1scus/birefnet` | $0.087 | ✅ |
+| ~~背景移除~~ | ~~bg-remover~~ | ~~851-labs/background-remover~~ | - | ❌ 已失效 |
+| 图像增强 | real-esrgan | `nightmareai/real-esrgan` | $0.01 | ✅ |
+
+---
+
+## 三、标准调用方式
+
+### 1. 智能编辑/抠图
+
+```bash
+$env:REPLICATE_API_TOKEN="YOUR_TOKEN"
+
+python .cursor/skills/image-generator/scripts/edit.py \
+  --input "D:\path\to\input.png" \
+  --prompt "编辑指令" \
+  --model nano-banana \
+  --out-dir "D:\path\to\output"
+```
+
+**常用 prompt：**
+- 抠头部：`"Remove everything except the pet's head. Keep only the head, no neck, no body."`
+- 换背景：`"Change background to white"`
+
+### 2. 高精度抠图（透明 PNG）
+
+```bash
+python .cursor/skills/subject-extraction/scripts/extract.py \
+  --input "D:\path\to\input.png" \
+  --output "D:\path\to\output.png" \
+  --model birefnet
+```
+
+### 3. 图像增强
+
+```bash
+python .cursor/skills/image-enhancement/scripts/enhance.py \
+  --input "D:\path\to\input.png" \
+  --output "D:\path\to\output.png" \
+  --scale 2
+```
+
+---
+
+## 四、路径规范
+
+### 会话目录结构
+
+```
+data/sessions/{session_id}/
+├── input/              # 输入文件
+├── process/            # 中间文件
+│   ├── extraction/     # 抠图输出
+│   └── composition/    # 合成输出
+└── output/             # 最终输出
+```
+
+### 环境变量
+
+```powershell
+# PowerShell 设置
+$env:REPLICATE_API_TOKEN="r8_xxx..."
+
+# 或在 .env 文件
+REPLICATE_API_TOKEN=r8_xxx...
+```
+
+---
+
+## 五、错误处理
+
+| 错误 | 原因 | 解决方案 |
+|------|------|----------|
+| `404 Not Found` | 模型不存在 | 更换为可用模型 |
+| `REPLICATE_API_TOKEN not set` | 环境变量未设置 | 设置环境变量 |
+| `Input file not found` | 路径错误 | 使用绝对路径 |
+| `Timeout` | 网络超时 | 增加超时，重试 |
+
+### 失败重试策略
+
+```
+1. 首次失败 → 检查路径和参数
+2. 模型失败 → 尝试备用模型
+3. 网络失败 → 等待 5 秒重试
+4. 持续失败 → 报错并记录日志
+```
+
+---
+
+## 六、禁止行为
+
+1. ❌ 不使用 851-labs/background-remover（已失效）
+2. ❌ 不使用相对路径
+3. ❌ 不跳过环境变量设置
+4. ❌ 不自己写脚本编辑图片
+
+---
+
+## 七、推荐工作流
+
+```
+1. 智能编辑抠头部 → edit.py --model nano-banana
+2. BiRefNet 精细抠图 → extract.py --model birefnet
+3. 图层合成 → compose.py
+4. 文字渲染 → path_text.py --config config.json
+```

@@ -1,0 +1,10 @@
+{
+  "_comment": "海报模板预设 - 高清竖版，支持文字",
+  
+  "model": "nano-banana-pro",
+  "size": "4K",
+  "aspect_ratio": "9:16",
+  "output_format": "png",
+  
+  "_tips": "此模板适用于需要文字的海报设计，Pro模型确保文字清晰"
+}

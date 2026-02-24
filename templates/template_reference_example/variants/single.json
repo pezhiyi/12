@@ -1,0 +1,92 @@
+{
+  "_variant_summary": {
+    "id": "single",
+    "subject_count": 1,
+    "reference_image": "../references/single_example.png",
+
+    "trigger": {
+      "field": "subject_count",
+      "operator": "==",
+      "value": 1
+    },
+
+    "layout_type": "center",
+    "key_params": {
+      "subjects": [
+        { "id": "subject_a", "anchor": [0.50, 0.48], "scale": 0.55, "z_index": 3 }
+      ]
+    },
+
+    "overrides": {
+      "normalization.enabled": false,
+      "text.headers[header_circle].path.radius": 350
+    },
+
+    "adjustments": [
+      {
+        "trigger": "subject_too_large",
+        "action": "decrease_scale",
+        "target": "layout.subjects[0].scale",
+        "step": -0.05
+      }
+    ]
+  },
+
+  "layout": {
+    "arrangement": "center",
+    "subjects": [
+      {
+        "id": "subject_a",
+        "label": "宠物A",
+        "scale": 0.55,
+        "scale_range": [0.40, 0.65],
+        "anchor": [0.50, 0.48],
+        "anchor_bounds": {
+          "x": [0.35, 0.65],
+          "y": [0.35, 0.60]
+        },
+        "z_index": 3,
+        "extraction": {
+          "mode": "auto",
+          "hint": "head",
+          "recommended_model": "birefnet",
+          "fallback_model": "rembg",
+          "feather": 2,
+          "post_process": {
+            "smooth_edge": true,
+            "fill_holes": true
+          }
+        }
+      }
+    ]
+  },
+
+  "text_overrides": {
+    "header_circle": {
+      "path": {
+        "radius": 350
+      }
+    }
+  },
+
+  "normalization_overrides": {
+    "enabled": false
+  },
+
+  "validation_overrides": {
+    "subject_ratio": {
+      "min": 0.15,
+      "max": 0.55
+    },
+    "overlap_threshold": null
+  },
+
+  "agent_notes": {
+    "quality_checklist": [
+      "头部是否完整（耳朵、下巴不被裁切）",
+      "边缘是否自然（无硬边、无白边）",
+      "位置是否居中偏上",
+      "与参考图整体风格是否一致"
+    ]
+  }
+}

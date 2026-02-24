@@ -1,0 +1,857 @@
+{
+  "$schema": "../_schema.json",
+  "id": "template_reference_example",
+  "name": "模板参考案例 - 清新粉蓝",
+  "version": "2.1",
+  "description": "宠物圆形定制模板参考实现。展示同一模板下不同主体数量（1/2/3）如何各自拥有独立的布局、抠图策略和参考图。适用于地毯、抱枕等圆形定制产品。",
+  "tags": ["宠物", "清新", "粉色", "圆形", "头像", "参考案例"],
+
+  "_agent_summary": {
+    "task_type": "extraction_composition",
+    "extraction_target": "head",
+    "composition_shape": "circle",
+    "text_enabled": true,
+    "max_subjects": 3,
+
+    "loading": {
+      "base_config": "config.json",
+      "variant_config": "variants/{variant_id}.json",
+      "variant_select_by": "subject_count",
+      "merge_rule": "variant_override_base"
+    },
+
+    "workflow": {
+      "step_1_init": {
+        "action": "select_variant",
+        "input": "subject_count",
+        "config_path": "variants.available",
+        "output": "variant_id"
+      },
+      "step_2_extract": {
+        "action": "extraction",
+        "config_path": "layout.subjects[].extraction",
+        "decision_field": "hint",
+        "options": ["head", "fullBody", "auto"],
+        "default": "head"
+      },
+      "step_3_normalize": {
+        "action": "normalize",
+        "config_path": "normalization",
+        "skip_if": "subject_count == 1"
+      },
+      "step_4_place": {
+        "action": "placement",
+        "config_path": "layout.subjects[]",
+        "adjustable_fields": ["scale", "anchor"],
+        "bounds_path": "constraints"
+      },
+      "step_5_text": {
+        "action": "render_text",
+        "config_path": "text.headers[]",
+        "adjustable_fields": ["font_size", "radius", "color"],
+        "skip_if": "text.enabled == false"
+      },
+      "step_6_validate": {
+        "action": "validate",
+        "checklist_path": "agent_notes.quality_checklist",
+        "reference_path": "references/"
+      }
+    },
+
+    "decisions": [
+      {
+        "id": "variant_select",
+        "input_field": "subject_count",
+        "output_field": "variant_id",
+        "mapping": { "1": "single", "2": "double", "3": "triple" }
+      },
+      {
+        "id": "extraction_mode",
+        "input_field": "image_content_type",
+        "output_field": "extraction.hint",
+        "mapping": { "full_body_photo": "head", "head_closeup": "fullBody", "unknown": "auto" }
+      },
+      {
+        "id": "text_radius_adjust",
+        "trigger": "subject_overlap_text",
+        "action": "increase",
+        "target_field": "text.headers[].path.radius",
+        "step": 20
+      }
+    ],
+
+    "must_read": [
+      "template_meta",
+      "variants.available",
+      "layout.subjects[]",
+      "agent_notes.quality_checklist"
+    ],
+
+    "use_default_if_normal": [
+      "fix_rules",
+      "color_themes",
+      "intent_mapping"
+    ],
+
+    "forbidden": [
+      {
+        "id": "outside_safe_area",
+        "check": "constraints.safe_zone",
+        "action": "clamp_to_bounds"
+      },
+      {
+        "id": "text_cover_face",
+        "check": "collision_detection(text, subject_face)",
+        "action": "adjust_text_radius"
+      },
+      {
+        "id": "skip_normalize_multi",
+        "condition": "subject_count > 1 && normalization.enabled",
+        "override_allowed": "user_explicit_request"
+      },
+      {
+        "id": "skip_reference_check",
+        "condition": "final_output",
+        "override_allowed": false
+      }
+    ]
+  },
+
+  "template_meta": {
+    "category": "pet_customization",
+    "sub_category": "circular_portrait",
+    "target_product": "地毯",
+    "design_style": "清新可爱",
+    "subject_type": "pet",
+    "subject_hint": "宠物照片（全身照或半身照均可，系统默认抠取头部）",
+    "features": ["圆形画布", "圆形文字环绕", "粉蓝配色", "多主体支持"]
+  },
+
+  "variants": {
+    "available": [
+      {
+        "id": "single",
+        "file": "variants/single.json",
+        "subject_count": 1,
+        "label": "单主体"
+      },
+      {
+        "id": "double",
+        "file": "variants/double.json",
+        "subject_count": 2,
+        "label": "双主体"
+      },
+      {
+        "id": "triple",
+        "file": "variants/triple.json",
+        "subject_count": 3,
+        "label": "三主体"
+      }
+    ],
+    "default": "single",
+    "max_subjects": 3,
+    "auto_select": true,
+    "auto_select_rule": "subject_count"
+  },
+
+  "canvas": {
+    "width": 1024,
+    "height": 1024,
+    "shape": "circle",
+    "background_color": "#FFFFFF",
+    "safe_area": {
+      "margin": 50,
+      "margin_percent": 0.05
+    }
+  },
+
+  "layers": {
+    "order": ["background", "subjects", "frame", "text", "effects"],
+    "background": {
+      "path": "backgrounds/base.png",
+      "z_index": 0,
+      "fit": "cover"
+    },
+    "frame": {
+      "path": "elements/frames/circle_frame.png",
+      "z_index": 5,
+      "enabled": false
+    },
+    "decorations": [],
+    "effects": {
+      "path": "elements/effects/glow.png",
+      "z_index": 10,
+      "blend_mode": "screen",
+      "opacity": 0.6,
+      "enabled": false
+    }
+  },
+
+  "pipeline": {
+    "steps": [
+      {
+        "id": "receive",
+        "name": "接收图片",
+        "type": "input",
+        "order": 1,
+        "enabled": true,
+        "config": {
+          "accept_formats": ["png", "jpg", "jpeg", "webp"],
+          "max_file_size": 20
+        }
+      },
+      {
+        "id": "resize",
+        "name": "预处理缩放",
+        "type": "preprocessing",
+        "order": 2,
+        "enabled": true,
+        "config": {
+          "max_size": 1024,
+          "mode": "force",
+          "maintain_aspect_ratio": true,
+          "upscale_if_small": true
+        }
+      },
+      {
+        "id": "extraction",
+        "name": "主体抠图",
+        "type": "extraction",
+        "order": 3,
+        "enabled": true,
+        "config": {
+          "model": "birefnet",
+          "fallback": "rembg",
+          "post_process": {
+            "feather": 2,
+            "smooth_edge": true,
+            "fill_holes": true,
+            "remove_noise": true
+          }
+        }
+      },
+      {
+        "id": "crop",
+        "name": "自动裁剪",
+        "type": "postprocessing",
+        "order": 4,
+        "enabled": true,
+        "config": {
+          "padding": 10,
+          "min_size": [100, 100]
+        }
+      },
+      {
+        "id": "normalize",
+        "name": "面积归一化",
+        "type": "normalization",
+        "order": 5,
+        "enabled": true,
+        "condition": "subject_count > 1"
+      },
+      {
+        "id": "placement",
+        "name": "智能放置",
+        "type": "placement",
+        "order": 6,
+        "enabled": true,
+        "config": {
+          "use_layout_preset": true,
+          "auto_adjust": true,
+          "respect_safe_area": true
+        }
+      },
+      {
+        "id": "text",
+        "name": "文字渲染",
+        "type": "text",
+        "order": 7,
+        "enabled": true
+      },
+      {
+        "id": "compose",
+        "name": "图层合成",
+        "type": "composition",
+        "order": 8,
+        "enabled": true
+      },
+      {
+        "id": "output",
+        "name": "输出",
+        "type": "output",
+        "order": 9,
+        "enabled": true,
+        "config": {
+          "format": "png",
+          "quality": 95
+        }
+      }
+    ],
+    "error_handling": {
+      "on_step_fail": "retry",
+      "max_retries": 3,
+      "fallback": null
+    }
+  },
+
+  "text": {
+    "enabled": true,
+    "default_preset": "qingxin",
+    
+    "_agent_guidance": {
+      "auto_adjust_triggers": [
+        "subject_count_change -> adjust_radius",
+        "text_too_long -> reduce_font_size_or_increase_arc_angle",
+        "color_change -> sync_stroke_color",
+        "chinese_text -> switch_font"
+      ]
+    },
+
+    "headers": [
+      {
+        "id": "header_top",
+        "type": "arc",
+        "type_options": ["arc", "straight"],
+        "position": "top",
+        "enabled": true,
+        
+        "text": {
+          "default": "LOVE YOU",
+          "placeholder": "顶部文字",
+          "max_length": 20
+        },
+        
+        "style": {
+          "font": "Happy",
+          "font_options": ["Happy", "AaHuanLeBao", "Microsoft YaHei", "SimHei"],
+          "font_size": 56,
+          "font_size_range": [36, 72],
+          "color": "#FFFFFF",
+          "stroke_color": "#FF69B4",
+          "stroke_width": 2,
+          "stroke_width_range": [0, 4],
+          "letter_spacing": 5,
+          "letter_spacing_range": [0, 15]
+        },
+        
+        "path": {
+          "radius": 400,
+          "radius_range": [320, 450],
+          "arc_angle": 120,
+          "arc_angle_range": [60, 180],
+          "direction": "clockwise",
+          "direction_options": ["clockwise", "counterclockwise"]
+        },
+        
+        "transform": {
+          "offset_x": 0,
+          "offset_x_range": [-50, 50],
+          "offset_y": -20,
+          "offset_y_range": [-60, 30]
+        }
+      },
+      
+      {
+        "id": "header_circle",
+        "type": "circle",
+        "position": "center",
+        "enabled": true,
+        
+        "text": {
+          "default": "小满",
+          "placeholder": "宠物名字",
+          "repeat": true,
+          "separator": " ",
+          "separator_options": [" ", " · ", " ♥ ", "  "]
+        },
+        
+        "style": {
+          "font": "AaHuanLeBao",
+          "font_options": ["AaHuanLeBao", "Microsoft YaHei", "SimHei", "Happy"],
+          "font_size": 48,
+          "font_size_range": [32, 64],
+          "color": "#F5A9B8",
+          "stroke_color": "#FFFFFF",
+          "stroke_width": 1,
+          "stroke_width_range": [0, 3]
+        },
+        
+        "path": {
+          "radius": 350,
+          "radius_range": [280, 420],
+          "direction": "clockwise"
+        }
+      },
+      
+      {
+        "id": "header_bottom",
+        "type": "arc",
+        "type_options": ["arc", "straight"],
+        "position": "bottom",
+        "enabled": true,
+        
+        "text": {
+          "default": "FOREVER",
+          "placeholder": "底部文字"
+        },
+        
+        "style": {
+          "font": "Microsoft YaHei",
+          "font_options": ["Microsoft YaHei", "SimHei", "Happy", "AaHuanLeBao"],
+          "font_size": 42,
+          "font_size_range": [28, 56],
+          "color": "#D4AF37",
+          "stroke_color": "#8B6914",
+          "stroke_width": 1,
+          "stroke_width_range": [0, 3]
+        },
+        
+        "path": {
+          "radius": 380,
+          "radius_range": [300, 440],
+          "arc_angle": 60,
+          "arc_angle_range": [40, 120],
+          "direction": "counterclockwise"
+        },
+        
+        "transform": {
+          "offset_y": 20,
+          "offset_y_range": [-20, 60]
+        }
+      }
+    ],
+    
+    "presets": {
+      "qingxin": {
+        "headers": ["header_top", "header_circle"]
+      },
+      "elegant": {
+        "headers": ["header_top", "header_bottom"]
+      },
+      "full": {
+        "headers": ["header_top", "header_circle", "header_bottom"]
+      },
+      "minimal": {
+        "headers": ["header_circle"]
+      }
+    },
+    
+    "color_themes": {
+      "pink": {
+        "primary": "#FF69B4",
+        "secondary": "#F5A9B8",
+        "text": "#FFFFFF",
+        "accent": "#D4AF37"
+      },
+      "blue": {
+        "primary": "#4A90D9",
+        "secondary": "#87CEEB",
+        "text": "#FFFFFF",
+        "accent": "#FFD700"
+      },
+      "green": {
+        "primary": "#66CDAA",
+        "secondary": "#98FB98",
+        "text": "#FFFFFF",
+        "accent": "#DAA520"
+      }
+    }
+  },
+
+  "constraints": {
+    "general": {
+      "anchor_x": [0.2, 0.8],
+      "anchor_y": [0.25, 0.75],
+      "strictness": "soft"
+    },
+    "circle": {
+      "anchor_x": [0.25, 0.75],
+      "anchor_y": [0.30, 0.70],
+      "strictness": "medium"
+    },
+    "safe_zone": {
+      "enabled": true,
+      "margin": 0.08,
+      "margin_range": [0.05, 0.15],
+      "strictness": "soft"
+    }
+  },
+
+  "normalization": {
+    "enabled": true,
+    "factor_clamp": [0.75, 1.25],
+    "factor_clamp_range": [[0.5, 1.5], [0.9, 1.1]],
+    "scale_clamp": [0.65, 1.0],
+    "visual_area_target": 0.15,
+    "visual_area_target_range": [0.08, 0.25]
+  },
+
+  "validation": {
+    "strictness": "medium",
+    "on_violation": "auto_fix_then_warn",
+    
+    "subject_ratio": {
+      "min": 0.10,
+      "max": 0.55,
+      "soft_max": 0.60
+    },
+    "alpha_ratio": {
+      "min": 0.05,
+      "max": 0.60
+    },
+    "overlap_threshold": {
+      "default": 0.15,
+      "range": [0, 0.30]
+    },
+    "aspect_ratio": {
+      "min": 0.5,
+      "max": 2.0,
+      "preferred": [0.7, 1.5]
+    },
+    "quality": {
+      "min_resolution": [256, 256],
+      "recommended_resolution": [512, 512],
+      "max_resolution": [4096, 4096]
+    }
+  },
+
+  "intent_mapping": {
+    "scale_commands": {
+      "大一点": { "param": "scale", "delta": 0.05, "delta_range": [0.03, 0.08] },
+      "小一点": { "param": "scale", "delta": -0.05 },
+      "大很多": { "param": "scale", "delta": 0.12 },
+      "小很多": { "param": "scale", "delta": -0.12 }
+    },
+    
+    "position_commands": {
+      "往左移": { "param": "anchor_x", "delta": -0.05 },
+      "往右移": { "param": "anchor_x", "delta": 0.05 },
+      "往上移": { "param": "anchor_y", "delta": -0.05 },
+      "往下移": { "param": "anchor_y", "delta": 0.05 },
+      "居中": { "param": "anchor", "value": [0.5, 0.5] }
+    },
+    
+    "text_commands": {
+      "文字大一点": { "target": "text", "param": "font_size", "delta": 4 },
+      "文字小一点": { "target": "text", "param": "font_size", "delta": -4 },
+      "不要文字": { "target": "text", "param": "enabled", "value": false }
+    },
+    
+    "extraction_commands": {
+      "抠全身": { "param": "extraction.hint", "value": "fullBody" },
+      "只要头": { "param": "extraction.hint", "value": "head" }
+    }
+  },
+
+  "visual_inspection": {
+    "enabled": true,
+    "_description": "Agent 视觉质量检查配置 - Agent 需要实际查看图片进行判断",
+    
+    "checkpoints": {
+      "after_extraction": {
+        "required": true,
+        "checklist": [
+          "no_background_residue",
+          "subject_complete", 
+          "edge_quality"
+        ],
+        "reference_compare": false,
+        "severity_threshold": "critical"
+      },
+      
+      "after_composition": {
+        "required": true,
+        "checklist": [
+          "position_match_reference",
+          "scale_appropriate",
+          "within_safe_area",
+          "no_overlap_issue"
+        ],
+        "reference_compare": true,
+        "reference_image": "references/{variant}_example.png",
+        "severity_threshold": "critical"
+      },
+      
+      "after_text": {
+        "required": true,
+        "checklist": [
+          "text_readable",
+          "no_garbled_text",
+          "text_not_covering_subject",
+          "text_position_correct"
+        ],
+        "reference_compare": true,
+        "severity_threshold": "critical"
+      },
+      
+      "final_output": {
+        "required": true,
+        "checklist": [
+          "overall_quality",
+          "no_artifacts",
+          "deliverable_standard"
+        ],
+        "reference_compare": true,
+        "strict_mode": true,
+        "severity_threshold": "critical"
+      }
+    },
+    
+    "checklist_definitions": {
+      "no_background_residue": {
+        "description": "主体周围无背景残留、杂色",
+        "check_method": "查看主体边缘，检查是否有背景色块或杂色",
+        "severity": "critical",
+        "auto_fix": "retry_extraction"
+      },
+      "subject_complete": {
+        "description": "主体完整，无裁切或缺失",
+        "check_method": "检查耳朵、尾巴、四肢等部位是否完整",
+        "severity": "critical",
+        "auto_fix": "retry_extraction_with_margin"
+      },
+      "edge_quality": {
+        "description": "边缘平滑，无锯齿或光晕",
+        "check_method": "沿主体边缘检查是否有锯齿或白边",
+        "severity": "warning",
+        "auto_fix": "apply_edge_smoothing"
+      },
+      "position_match_reference": {
+        "description": "主体位置与参考图一致",
+        "check_method": "对比参考图中主体位置",
+        "severity": "warning",
+        "auto_fix": "adjust_anchor"
+      },
+      "scale_appropriate": {
+        "description": "主体大小比例合适",
+        "check_method": "对比参考图中主体大小",
+        "severity": "warning",
+        "auto_fix": "adjust_scale"
+      },
+      "within_safe_area": {
+        "description": "主体在安全区域内",
+        "check_method": "检查主体是否超出边界或安全区域",
+        "severity": "critical",
+        "auto_fix": "clamp_and_scale"
+      },
+      "no_overlap_issue": {
+        "description": "多主体无严重重叠",
+        "check_method": "检查主体间是否重叠遮挡重要部位",
+        "severity": "warning",
+        "auto_fix": "spread_subjects"
+      },
+      "text_readable": {
+        "description": "文字清晰可读",
+        "check_method": "检查文字是否清晰、笔画是否完整",
+        "severity": "critical",
+        "auto_fix": "retry_text"
+      },
+      "no_garbled_text": {
+        "description": "无乱码或缺字",
+        "check_method": "检查中文是否正确显示，无方块字符",
+        "severity": "critical",
+        "auto_fix": "retry_text_with_fallback_font"
+      },
+      "text_not_covering_subject": {
+        "description": "文字不遮挡主体重要部位",
+        "check_method": "检查文字是否遮挡脸部等重要区域",
+        "severity": "warning",
+        "auto_fix": "adjust_text_radius"
+      },
+      "text_position_correct": {
+        "description": "文字位置与参考图一致",
+        "check_method": "对比参考图中文字位置",
+        "severity": "warning",
+        "auto_fix": "adjust_text_position"
+      },
+      "overall_quality": {
+        "description": "整体效果达到可交付标准",
+        "check_method": "整体审视，判断是否可以交付",
+        "severity": "critical",
+        "auto_fix": null
+      },
+      "no_artifacts": {
+        "description": "无合成痕迹或异常",
+        "check_method": "检查是否有明显的合成边缘、错位、色块",
+        "severity": "critical",
+        "auto_fix": null
+      },
+      "deliverable_standard": {
+        "description": "达到交付标准",
+        "check_method": "最终判断：这张图是否可以交付给用户？",
+        "severity": "critical",
+        "auto_fix": null
+      }
+    }
+  },
+
+  "retry_strategies": {
+    "_description": "结构化重试策略 - Agent 失败时按此决策树执行",
+    
+    "extraction_failed": {
+      "max_retries": 3,
+      "escalation": [
+        {
+          "retry": 1,
+          "action": "adjust_params",
+          "description": "调整抠图参数",
+          "params": { "threshold": 0.3, "edge_refinement": true }
+        },
+        {
+          "retry": 2,
+          "action": "switch_model",
+          "description": "切换到备选模型",
+          "from": "birefnet",
+          "to": "rembg"
+        },
+        {
+          "retry": 3,
+          "action": "fallback",
+          "description": "使用原图加蒙版",
+          "strategy": "use_original_with_mask"
+        }
+      ],
+      "circuit_breaker": {
+        "trigger": "same_error_3_times",
+        "action": "abort_with_report"
+      }
+    },
+    
+    "background_residue": {
+      "max_retries": 2,
+      "escalation": [
+        {
+          "retry": 1,
+          "action": "post_process",
+          "description": "应用后处理清理残留",
+          "params": { "remove_noise": true, "threshold": 0.9 }
+        },
+        {
+          "retry": 2,
+          "action": "switch_model",
+          "description": "使用更高精度模型",
+          "to": "birefnet"
+        }
+      ]
+    },
+    
+    "composition_overlap": {
+      "max_retries": 2,
+      "escalation": [
+        {
+          "retry": 1,
+          "action": "spread_subjects",
+          "description": "增加主体间距",
+          "params": { "min_gap": 0.05 }
+        },
+        {
+          "retry": 2,
+          "action": "scale_down_both",
+          "description": "同时缩小两个主体",
+          "params": { "factor": 0.9 }
+        }
+      ]
+    },
+    
+    "out_of_bounds": {
+      "max_retries": 2,
+      "escalation": [
+        {
+          "retry": 1,
+          "action": "clamp_anchor",
+          "description": "将位置限制在边界内",
+          "bounds": "constraints.circle"
+        },
+        {
+          "retry": 2,
+          "action": "scale_down",
+          "description": "缩小主体",
+          "params": { "factor": 0.85 }
+        }
+      ]
+    },
+    
+    "text_garbled": {
+      "max_retries": 2,
+      "escalation": [
+        {
+          "retry": 1,
+          "action": "switch_font",
+          "description": "切换备选字体",
+          "to": "SimHei"
+        },
+        {
+          "retry": 2,
+          "action": "use_image_text",
+          "description": "使用图片文字（跳过SVG渲染）"
+        }
+      ]
+    },
+    
+    "quality_too_low": {
+      "max_retries": 2,
+      "escalation": [
+        {
+          "retry": 1,
+          "action": "enhance",
+          "description": "应用图像增强",
+          "model": "real-esrgan",
+          "scale": 2
+        },
+        {
+          "retry": 2,
+          "action": "regenerate",
+          "description": "重新生成",
+          "skip_cache": true
+        }
+      ]
+    }
+  },
+
+  "fix_rules": {
+    "SUBJECT_TOO_SMALL": {
+      "actions": ["scale_up", "prompt_user"],
+      "default_action": "scale_up",
+      "params": { "delta": 0.1, "max_scale": 0.65 },
+      "max_attempts": 3
+    },
+    "SUBJECT_TOO_LARGE": {
+      "actions": ["scale_down", "crop", "prompt_user"],
+      "default_action": "scale_down",
+      "params": { "delta": -0.1, "min_scale": 0.2 },
+      "max_attempts": 3
+    },
+    "SUBJECT_OVERLAP": {
+      "actions": ["spread", "scale_down_both", "prompt_user"],
+      "default_action": "spread",
+      "params": { "min_gap": 0.03 }
+    },
+    "OUT_OF_BOUNDS": {
+      "actions": ["clamp_anchor", "scale_down", "prompt_user"],
+      "default_action": "clamp_anchor"
+    },
+    "EXTRACTION_FAILED": {
+      "actions": ["retry_with_fallback", "use_original", "prompt_user"],
+      "fallback_models": ["rembg", "sam2"],
+      "max_attempts": 2
+    },
+    "TEXT_OVERLAP_SUBJECT": {
+      "actions": ["adjust_text_radius", "reduce_font_size", "disable_text_header"],
+      "default_action": "adjust_text_radius"
+    }
+  },
+
+  "output": {
+    "format": "png",
+    "quality": 95,
+    "resolution": {
+      "default": [1024, 1024],
+      "high": [2048, 2048],
+      "print": [3000, 3000]
+    },
+    "naming": {
+      "pattern": "{session_id}_{variant}_{version}.png",
+      "example": "001_double_v003.png"
+    }
+  }
+}

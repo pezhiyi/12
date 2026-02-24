@@ -1,0 +1,18 @@
+{
+  "text": "LOVE",
+  "inputImage": "D:/V1/auto_design_v1.1/data/sessions/001/process/composition/compose_011.png",
+  "outputPath": "D:/V1/auto_design_v1.1/data/sessions/001/output/final.png",
+  "pathType": "circular",
+  "radius": 80,
+  "direction": "clockwise",
+  "groupSpacing": 15,
+  "charSpacing": 4,
+  "startAngle": 0,
+  "autoAdjust": true,
+  "repeat": true,
+  "fontSize": 48,
+  "fontFamily": "templates/fonts/happy.ttf",
+  "color": "#FFFFFF",
+  "strokeColor": "#E85D5D",
+  "strokeWidth": 2
+}

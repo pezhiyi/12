@@ -1,0 +1,73 @@
+{
+  "session_id": "1023",
+  "template_id": "fresh_blue_pink",
+  "status": "initialized",
+  "created_at": "2026-02-19T17:46:24.656514",
+  "updated_at": "2026-02-19T18:56:54.035189",
+  "input": {
+    "original_image": null,
+    "image_size": null,
+    "subject_type": null
+  },
+  "current_files": {
+    "extraction": "D:/V1/auto_design_v1.1/data/sessions/1023/process/extraction/head_002.png",
+    "composition": "D:\\V1\\auto_design_v1.1\\data\\sessions\\1023\\process\\composition\\compose_005.png",
+    "text": "D:/V1/auto_design_v1.1/data/sessions/1023/output/final.png",
+    "final": "D:/V1/auto_design_v1.1/data/sessions/1023/output/final.png",
+    "latest_edit": "D:\\V1\\auto_design_v1.1\\data\\sessions\\1023\\process\\extraction\\edit_001.png"
+  },
+  "layers": {
+    "subjects": [
+      {
+        "id": "subject_0",
+        "source_file": "D:\\V1\\auto_design_v1.1\\data\\sessions\\1023\\process\\extraction\\head_002.png",
+        "params": {
+          "scale": 0.52,
+          "anchor": [
+            0.5,
+            0.5
+          ],
+          "rotation": 10.0,
+          "z_index": 5
+        },
+        "extraction_info": {
+          "model": "birefnet",
+          "quality_score": null
+        },
+        "scale": 0.52,
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      }
+    ],
+    "text_layers": [
+      {
+        "id": "text_0",
+        "content": "LOVE LOVE LOVE",
+        "config": {}
+      }
+    ],
+    "background": null,
+    "frame": null
+  },
+  "pipeline_state": {
+    "source": null,
+    "total_steps": 0,
+    "completed_steps": [],
+    "current_step": null,
+    "last_step_output": null
+  },
+  "version": {
+    "current": "v001",
+    "total": 1
+  },
+  "edit_context": {
+    "can_edit_subject": true,
+    "can_edit_text": true,
+    "can_edit_position": true,
+    "last_instruction": null
+  },
+  "template": "fresh_blue_pink",
+  "current_output": "D:/V1/auto_design_v1.1/data/sessions/1023/output/final.png"
+}

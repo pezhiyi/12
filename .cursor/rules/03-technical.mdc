@@ -1,0 +1,360 @@
+---
+description: 技术规范 - 编码标准和脚本执行规则
+globs:
+alwaysApply: false
+---
+
+# 技术规范
+
+> 本文件定义编码标准和脚本执行规则，适用于框架开发和脚本调用。
+
+---
+
+## 一、脚本执行规则
+
+### PowerShell 命令语法（强制）
+
+**Windows PowerShell 5.x 不支持 `&&` 操作符**，必须使用分号或分开执行：
+
+```powershell
+# ❌ 禁止 - PowerShell 5.x 不支持
+cd "d:\project" && python script.py
+mkdir dir && copy file.txt dir
+
+# ✅ 正确 - 分开执行命令
+cd "d:\project"
+python script.py
+
+# ✅ 正确 - 使用分号（不检查前一命令是否成功）
+cd "d:\project"; python script.py
+
+# ✅ 正确 - 使用 PowerShell 原生命令
+New-Item -ItemType Directory -Path "dir" -Force
+Copy-Item "source.txt" "dest.txt"
+```
+
+**常用命令对照：**
+
+| Linux/Bash | PowerShell |
+|------------|------------|
+| `mkdir -p dir` | `New-Item -ItemType Directory -Path "dir" -Force` |
+| `cp file dest` | `Copy-Item "file" "dest"` |
+| `rm file` | `Remove-Item "file"` |
+| `cat file` | `Get-Content "file"` |
+| `cmd1 && cmd2` | 分开执行，或用 `; if ($?) { cmd2 }` |
+
+### 中文参数传递（强制）
+
+**禁止通过命令行直接传递中文参数：**
+
+```bash
+# ❌ 禁止 - Windows 下会出现编码乱码
+python script.py --text "爱我中华"
+```
+
+**两种正确方式：**
+
+```bash
+# ✅ 方式1：通过配置文件传递
+echo '{"text": "爱我中华"}' > config.json
+python script.py --config config.json
+
+# ✅ 方式2：通过 Base64 编码传递（推荐）
+python script.py --text-b64 54ix5oiR5Lit5Y2O
+```
+
+### 禁止临时脚本
+
+**完全禁止**创建临时脚本文件执行代码。所有功能必须封装在 skill 脚本中。
+
+```python
+# ❌ 禁止
+temp_script = session_dir / "temp_process.py"
+temp_script.write_text(code)
+subprocess.run(["python", str(temp_script)])
+
+# ✅ 正确 - 调用已有的 skill 脚本
+python .cursor/skills/xxx/scripts/main.py --config config.json
+```
+
+### 禁止内联 Python 代码（最高优先级）
+
+```bash
+# ❌ 绝对禁止 - 任何形式的内联代码
+python -c "from PIL import Image; img = Image.open('test.png')"
+python -c "import base64; ..."
+python -c "import subprocess; subprocess.run([...])"
+
+# ❌ 禁止嵌套调用
+python -c "subprocess.run(['python', 'script.py', ...])"
+```
+
+**为什么禁止：**
+1. Windows PowerShell 编码问题导致命令解析失败
+2. 引号嵌套容易出错
+3. 违反"必须通过 skill 脚本"的核心规则
+4. 难以调试和维护
+
+### 路径规范（强制）
+
+```bash
+# ❌ 禁止相对路径（脚本内部会再次拼接导致错误）
+--input data/sessions/023/input/pet_a.png
+# 错误结果: D:\...\data\sessions\023\input\data\sessions\023\input\pet_a.png
+
+# ✅ 必须使用绝对路径
+--input D:\auto_design_v1.1\data\sessions\023\input\pet_a.png
+```
+
+### Base64 编码速查表
+
+常用中文文字的 UTF-8 Base64 编码：
+
+| 中文 | Base64 编码 |
+|-----|------------|
+| 小猫崽 | `5bCP54yr5a2t` |
+| 示例文字 | `56S65L6L5paH5a2X` |
+| 爱我中华 | `54ix5oiR5Lit5Y2O` |
+| 小花花 | `5bCP6Iqx6Iqx` |
+| 旺财 | `5pe65b2p` |
+
+> 如需编码新文字，可在 Python 中执行：
+> ```python
+> import base64
+> base64.b64encode("文字".encode("utf-8")).decode("ascii")
+> ```
+> 但**禁止**在 Shell 命令中使用 `python -c` 执行此操作。
+
+---
+
+## 二、脚本标准接口
+
+所有 skill 脚本必须支持：
+
+| 参数 | 说明 | 必须支持 |
+|-----|------|---------|
+| `--config` | JSON 配置文件路径 | **是** |
+| `--json` | 输出 JSON 格式结果 | 推荐 |
+| `--session-id` | 会话 ID | 推荐 |
+
+### 脚本模板
+
+```python
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+
+import argparse
+import json
+import sys
+
+# Windows UTF-8 编码
+if sys.platform == "win32":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", help="JSON 配置文件路径")
+    args = parser.parse_args()
+    
+    if args.config:
+        with open(args.config, "r", encoding="utf-8") as f:
+            config = json.load(f)
+    
+    # ... 执行逻辑 ...
+
+if __name__ == "__main__":
+    main()
+```
+
+---
+
+## 三、Python 编码规范
+
+### 文件头
+
+```python
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+"""
+模块名称 - 简短描述
+
+详细说明
+"""
+
+import sys
+
+# 确保 Windows 下 UTF-8 编码
+if sys.platform == "win32":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+```
+
+### 导入顺序
+
+```python
+# 1. 标准库
+import json
+import sys
+from pathlib import Path
+
+# 2. 第三方库
+from PIL import Image
+import numpy as np
+
+# 3. 项目内部
+from lib.utils.logger import get_logger
+from lib.image.layout import calculate_layout
+```
+
+### 类型注解
+
+```python
+def process_image(
+    input_path: Path,
+    scale: float = 1.0,
+    output_path: Path = None
+) -> Dict[str, Any]:
+    """处理图片"""
+    pass
+```
+
+### 文档字符串（Google 风格）
+
+```python
+def function(arg1: str, arg2: int) -> dict:
+    """
+    函数简短描述
+    
+    Args:
+        arg1: 参数1说明
+        arg2: 参数2说明
+        
+    Returns:
+        返回值说明
+        
+    Raises:
+        ValueError: 异常说明
+    """
+    pass
+```
+
+---
+
+## 四、命名规范
+
+### 文件和目录
+
+- 目录名：`skill-name/`（小写字母、数字、连字符）
+- 文件名：`snake_case.py`
+
+### 变量和函数
+
+- 变量：`snake_case`
+- 函数：`snake_case`
+- 常量：`UPPER_CASE`
+- 类：`PascalCase`
+
+### 参数
+
+- 命令行参数：`--kebab-case`
+- JSON 键：`snake_case`
+
+---
+
+## 五、日志
+
+```python
+from lib.utils.logger import get_logger
+
+logger = get_logger(__name__)
+
+logger.info("Processing started")
+logger.warning("Low quality detected")
+logger.error("Processing failed")
+```
+
+---
+
+## 六、输出格式
+
+脚本输出使用 JSON 格式：
+
+```python
+import json
+
+result = {
+    "status": "success",
+    "output": "path/to/result.png"
+}
+print(json.dumps(result, indent=2, ensure_ascii=False))
+```
+
+---
+
+## 七、错误处理
+
+### 使用 try-except
+
+```python
+try:
+    result = process()
+except FileNotFoundError:
+    logger.error("File not found")
+    return {"status": "error", "error": "File not found"}
+except Exception as e:
+    logger.error(f"Unexpected error: {e}")
+    raise
+```
+
+### 标准错误码
+
+```python
+ERROR_CODES = {
+    "FILE_NOT_FOUND": "文件不存在",
+    "INVALID_INPUT": "输入无效",
+    "API_ERROR": "API 调用失败",
+    "VALIDATION_FAILED": "验证失败"
+}
+```
+
+---
+
+## 八、Layer 处理规则
+
+模板 `config.json` 中的 `layers` 配置，必须按顺序处理：
+
+| 层 | 处理方法 | 状态 |
+|----|---------|------|
+| layers.background | `_run_composition` | ✅ 已实现 |
+| layers.subjects | `_run_composition` | ✅ 已实现 |
+| layers.frame | `_add_frame_layer` | ✅ 已实现 |
+| layers.decorations | - | ⚠️ 待实现 |
+| layers.text | `_run_text_layout` | ✅ 已实现 |
+
+**规则**：如果模板配置了 `layers.xxx.enabled: true`，则必须有对应的处理方法。
+
+---
+
+## 九、测试
+
+```python
+# tests/test_module.py
+import pytest
+from lib.image.layout import calculate_layout
+
+def test_calculate_layout_single():
+    result = calculate_layout(1)
+    assert "subject_a" in result
+    
+def test_calculate_layout_double():
+    result = calculate_layout(2)
+    assert "subject_a" in result
+    assert "subject_b" in result
+```
+
+运行测试：
+
+```bash
+pytest tests/ -v
+```

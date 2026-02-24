@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://auto-design.local/schemas/files_manifest.json",
+  "title": "Files Manifest Schema",
+  "description": "版本快照文件清单 (files_manifest.json) 的 JSON Schema 定义",
+  "type": "object",
+  "required": ["version", "created_at", "files"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "pattern": "^v\\d{3}$",
+      "description": "版本号（如 v001）"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "创建时间 (ISO 8601)"
+    },
+    "files": {
+      "type": "object",
+      "description": "文件清单",
+      "properties": {
+        "input": {
+          "$ref": "#/definitions/fileEntry",
+          "description": "输入文件"
+        },
+        "extraction": {
+          "$ref": "#/definitions/fileEntry",
+          "description": "抠图结果"
+        },
+        "composition": {
+          "$ref": "#/definitions/fileEntry",
+          "description": "合成结果"
+        },
+        "text": {
+          "$ref": "#/definitions/fileEntry",
+          "description": "文字渲染结果"
+        },
+        "output": {
+          "$ref": "#/definitions/fileEntry",
+          "description": "最终输出"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "fileEntry": {
+      "type": "object",
+      "required": ["path", "type", "description"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "文件相对路径"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "user_upload",
+            "extracted_subject",
+            "composed_image",
+            "final_layout",
+            "final_output"
+          ],
+          "description": "文件类型"
+        },
+        "description": {
+          "type": "string",
+          "description": "文件描述"
+        },
+        "source_step": {
+          "type": "string",
+          "description": "来源步骤（如 pipeline.steps[2]）"
+        },
+        "model_used": {
+          "type": "string",
+          "description": "使用的模型"
+        },
+        "layers_included": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "包含的图层"
+        },
+        "text_content": {
+          "type": "string",
+          "description": "文字内容"
+        },
+        "copied_from": {
+          "type": "string",
+          "description": "复制来源"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "template": "happy_can_sakura",
+  "input": "D:\\V1\\auto_design_v1.1\\data\\sessions\\happy_can_001\\input\\pet.png",
+  "business_analysis": {
+    "raw_config": {
+      "target_product": "地毯",
+      "subject_type": "pet",
+      "subject_hint": "宠物照片（全身或半身均可）",
+      "design_style": "清新可爱",
+      "extraction_target": "head"
+    },
+    "business_understanding": {
+      "core_value": "还原用户自己的宠物",
+      "user_expectation": "用户想看到自己宠物的样子",
+      "what_to_preserve": [
+        "宠物原始形状（包括耳朵、脸型）",
+        "毛色和花纹",
+        "表情特征",
+        "所有独特特征"
+      ],
+      "what_to_optimize": [],
+      "what_NOT_to_do": [
+        "改变宠物形状",
+        "去掉或修改耳朵",
+        "过度美化",
+        "改变毛色"
+      ],
+      "allow_modification": false
+    },
+    "decisions": {
+      "edge_strategy": "preserve_natural",
+      "shape_strategy": "preserve_original"
+    },
+    "prompt_strategy": {
+      "primary_goal": "提取head",
+      "edge_treatment": "自然过渡",
+      "preserve_features": true
+    }
+  },
+  "image_analysis": {
+    "status": "success",
+    "head": {
+      "detected": true,
+      "clarity": "clear",
+      "boundary_clarity": "fuzzy"
+    },
+    "subject": {
+      "type": "cat"
+    },
+    "background": {
+      "complexity": "simple",
+      "contrast_with_subject": "high"
+    },
+    "quality": {
+      "resolution": null,
+      "lighting": null,
+      "issues": []
+    },
+    "extraction_difficulty": {
+      "level": "easy",
+      "score": 35,
+      "reasons": [
+        "头部与身体边界模糊，需要 AI 语义理解",
+        "头部清晰",
+        "背景简单，对比度高",
+        "主体与背景对比度高"
+      ],
+      "recommended_model": "nano-banana",
+      "confidence": 0.85
+    },
+    "prompt_suggestions": {
+      "head_description": "the cat's head",
+      "location_hint": "",
+      "edge_instruction": "The head-body boundary is fuzzy, use AI understanding to find the natural separation point below the chin.",
+      "special_notes": []
+    },
+    "extraction_assessment": {
+      "difficulty": "easy"
+    },
+    "raw": "{'image': <replicate.helpers.FileOutput object at 0x00000243E69F9D90>, 'structured_output': None, 'text': '{ \"head\": { \"detected\": true, \"location\": \"center/left\", \"position_percent\": { \"x\": 0.2, \"y\": 0.4 }, \"size_percent\": 0.8, \"clarity\": \"clear\", \"boundary_with_body\": \"sharp\" }, \"subject\": { \"type\": \"cat\", \"breed Guess\": \"White cat\", \"fur_type\": \"short\", \"fur_color\": \"White\", \"ear_shape\": \"Pointed\" }, \"background\": { \"complexity\": \"medium\", \"main_color\": \"White\", \"contrast_with_subject\": \"high\" }, \"quality\": { \"resolution\": \"high\", \"sharpness\": \"sharp\", \"lighting\": \"good\", \"issues\": [\"Fuzzy whiskers\", \"Fur edges\"] }, \"extraction_assessment\": { \"difficulty\": \"medium\", \"reasons\": [\"Medium background complexity\", \"Fuzzy whiskers and fur edges\"], \"problem Areas\": [\"Whiskers\", \"Fur edges\"], \"recommendedApproach\": \"Simple background removal\" } }'}"
+  },
+  "model_recommendation": {
+    "edit_model": "nano-banana",
+    "extract_model": "birefnet",
+    "reason": "图片分析：头部与身体边界模糊，需要 AI 语义理解；头部清晰 → 基础模型足够",
+    "estimated_cost": 0.0214,
+    "selection_basis": {
+      "primary": "图片分析",
+      "image_difficulty": "easy",
+      "image_analysis_reasons": [
+        "头部与身体边界模糊，需要 AI 语义理解",
+        "头部清晰",
+        "背景简单，对比度高",
+        "主体与背景对比度高"
+      ],
+      "analysis_confidence": "85%",
+      "template_quality": "medium",
+      "template_special_needs": [
+        "fur_handling"
+      ]
+    },
+    "budget": 0.3,
+    "within_budget": true
+  },
+  "generated_prompt": {
+    "text": "Extract the cat's head from this image. Remove everything except the head - no neck, no body, no background. The head-body boundary is fuzzy, use AI understanding to find the natural separation point below the chin. Preserve ALL original features exactly - ears, eyes, nose, fur pattern, expression. Do NOT modify the shape or remove any features. Create clean, smooth edges with natural fur/hair transition. Output with transparent background or solid light pink (#fdc4ca) background.",
+    "b64": "RXh0cmFjdCB0aGUgY2F0J3MgaGVhZCBmcm9tIHRoaXMgaW1hZ2UuIFJlbW92ZSBldmVyeXRoaW5nIGV4Y2VwdCB0aGUgaGVhZCAtIG5vIG5lY2ssIG5vIGJvZHksIG5vIGJhY2tncm91bmQuIFRoZSBoZWFkLWJvZHkgYm91bmRhcnkgaXMgZnV6enksIHVzZSBBSSB1bmRlcnN0YW5kaW5nIHRvIGZpbmQgdGhlIG5hdHVyYWwgc2VwYXJhdGlvbiBwb2ludCBiZWxvdyB0aGUgY2hpbi4gUHJlc2VydmUgQUxMIG9yaWdpbmFsIGZlYXR1cmVzIGV4YWN0bHkgLSBlYXJzLCBleWVzLCBub3NlLCBmdXIgcGF0dGVybiwgZXhwcmVzc2lvbi4gRG8gTk9UIG1vZGlmeSB0aGUgc2hhcGUgb3IgcmVtb3ZlIGFueSBmZWF0dXJlcy4gQ3JlYXRlIGNsZWFuLCBzbW9vdGggZWRnZXMgd2l0aCBuYXR1cmFsIGZ1ci9oYWlyIHRyYW5zaXRpb24uIE91dHB1dCB3aXRoIHRyYW5zcGFyZW50IGJhY2tncm91bmQgb3Igc29saWQgbGlnaHQgcGluayAoI2ZkYzRjYSkgYmFja2dyb3VuZC4="
+  },
+  "template_id": "happy_can_sakura",
+  "status": "initialized",
+  "updated_at": "2026-02-22T12:48:26.873777",
+  "current_files": {
+    "extraction": "D:\\V1\\auto_design_v1.1\\data\\sessions\\happy_can_001\\process\\extraction\\edit_002.png",
+    "latest_edit": "D:\\V1\\auto_design_v1.1\\data\\sessions\\happy_can_001\\process\\extraction\\edit_002.png",
+    "composition": "D:\\V1\\auto_design_v1.1\\data\\sessions\\happy_can_001\\process\\composition\\compose_002.png"
+  },
+  "layers": {
+    "subjects": [
+      {
+        "id": "subject_0",
+        "source_file": "D:/V1/auto_design_v1.1/data/sessions/happy_can_001/process/extraction/edit_002.png",
+        "params": {
+          "scale": 0.74,
+          "anchor": [
+            0.5,
+            0.63
+          ],
+          "rotation": 0.0,
+          "z_index": 5
+        },
+        "extraction_info": {
+          "model": "birefnet",
+          "quality_score": null
+        },
+        "scale": 0.74,
+        "anchor": [
+          0.5,
+          0.63
+        ]
+      }
+    ]
+  },
+  "current_output": "D:\\V1\\auto_design_v1.1\\data\\sessions\\happy_can_001\\process\\composition\\compose_002.png"
+}

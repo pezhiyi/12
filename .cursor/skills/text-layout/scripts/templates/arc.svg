@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="{{width}}" height="{{height}}" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- 'b��!^� -->
+    <path id="textPath" 
+          d="M {{x1}},{{y1}} Q {{cx}},{{cy}} {{x2}},{{y2}}"
+          fill="none"/>
+  </defs>
+  
+  <!-- �W� -->
+  <text font-family="{{fontFamily}}" 
+        font-size="{{fontSize}}" 
+        fill="{{color}}"
+        text-anchor="middle"
+        {{#if stroke}}stroke="{{strokeColor}}" stroke-width="{{strokeWidth}}"{{/if}}>
+    <textPath href="#textPath" startOffset="50%">
+      {{text}}
+    </textPath>
+  </text>
+</svg>

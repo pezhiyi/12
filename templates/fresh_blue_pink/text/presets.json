@@ -1,0 +1,178 @@
+{
+  "presets": {},
+  "circular_text_presets": {
+    "circular-text-1759394963095-58621": {
+      "name": "圆形文字: 示例文字",
+      "type": "circular_path",
+      "enabled": true,
+      "text": {
+        "default": "示例文字",
+        "placeholder": "输入文字",
+        "max_length": 50,
+        "repeat": false,
+        "separator": "",
+        "group_count": 6
+      },
+      "path": {
+        "type": "circular",
+        "radius_pixels": 409.6,
+        "radius_percent": 80,
+        "start_angle": 0,
+        "direction": "clockwise",
+        "group_count": 6,
+        "group_spacing": 15,
+        "char_spacing": 4,
+        "auto_adjust": true
+      },
+      "style": {
+        "font": "Aa HuanLe Bao",
+        "font_size": 62,
+        "font_size_range": [
+          12,
+          72
+        ],
+        "color": "#fdc4ca",
+        "font_weight": "normal",
+        "font_style": "normal",
+        "stroke_color": "",
+        "stroke_width": 0,
+        "shadow": null
+      },
+      "position": {
+        "center_x": 512,
+        "center_y": 512,
+        "transform": {
+          "left": 512,
+          "top": 512,
+          "scaleX": 1,
+          "scaleY": 1,
+          "angle": 0,
+          "originX": "center",
+          "originY": "center"
+        }
+      },
+      "algorithm": {
+        "use_optimization": true,
+        "total_angle_used": 394.14,
+        "can_fit_circle": true,
+        "char_width_factors": [
+          {
+            "char": "示",
+            "width_factor": 1,
+            "type": "chinese"
+          },
+          {
+            "char": "例",
+            "width_factor": 1,
+            "type": "chinese"
+          },
+          {
+            "char": "文",
+            "width_factor": 1,
+            "type": "chinese"
+          },
+          {
+            "char": "字",
+            "width_factor": 1,
+            "type": "chinese"
+          }
+        ]
+      },
+      "raw_circular_settings": {
+        "text": "示例文字",
+        "centerX": 512,
+        "centerY": 512,
+        "radiusInPixels": 409.6,
+        "radius": 80,
+        "fontSize": 62,
+        "fontFamily": "Aa HuanLe Bao",
+        "textColor": "#fdc4ca",
+        "groupCount": 6,
+        "groupSpacing": 15,
+        "charSpacing": 4
+      }
+    }
+  },
+  "arc_text_presets": {
+    "text-1770440458756-4898": {
+      "name": "文本: 添加文本",
+      "type": "arc_path",
+      "enabled": true,
+      "text": {
+        "default": "\n\n小辣鸡\n\n",
+        "placeholder": "输入弧形文字",
+        "max_length": 30
+      },
+      "path": {
+        "type": "arc",
+        "radius": 265,
+        "arc_angle": 195,
+        "char_spacing": 0,
+        "line_spacing": 0,
+        "direction": "clockwise"
+      },
+      "style": {
+        "font": "Arial",
+        "font_size": 24,
+        "font_size_range": [
+          12,
+          72
+        ],
+        "color": "#000000",
+        "font_weight": "normal",
+        "font_style": "normal",
+        "stroke_color": "#000000",
+        "stroke_width": 1,
+        "shadow": null
+      },
+      "position": {
+        "center_x": 394.19,
+        "center_y": 285.23,
+        "offset_x": 0,
+        "offset_y": 0,
+        "transform": {
+          "left": 394.19,
+          "top": 285.23,
+          "scaleX": 1,
+          "scaleY": 1,
+          "angle": 0,
+          "originX": "center",
+          "originY": "center"
+        }
+      },
+      "raw_arc_settings": {
+        "pathRadius": 265,
+        "pathAngle": 195,
+        "pathCharSpacing": 0,
+        "pathLineSpacing": 0,
+        "isPathText": true,
+        "textPath": "arc"
+      }
+    }
+  },
+  "wave_text_presets": {},
+  "line_text_presets": {},
+  "default_texts": {
+    "circular-text-1759394963095-58621": "示例文字",
+    "text-1770440458756-4898": "\n\n小辣鸡\n\n"
+  },
+  "text_objects": [
+    {
+      "id": "circular-text-1759394963095-58621",
+      "type": "circular",
+      "name": "圆形文字: 示例文字"
+    },
+    {
+      "id": "text-1770440458756-4898",
+      "type": "arc",
+      "name": "文本: 添加文本"
+    }
+  ],
+  "summary": {
+    "total_count": 2,
+    "circular_count": 1,
+    "arc_count": 1,
+    "wave_count": 0,
+    "line_count": 0
+  }
+}

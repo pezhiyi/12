@@ -1,0 +1,85 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Universal Template Schema v3.0",
+  "description": "Rule-driven, schema-driven template schema. No hardcoded field names in code.",
+  "type": "object",
+  "required": ["id", "name", "canvas", "layers"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique template identifier",
+      "pattern": "^[a-z0-9_-]+$"
+    },
+    "name": {
+      "type": "string",
+      "description": "Display name"
+    },
+    "version": {
+      "type": "string"
+    },
+    "engine": {
+      "type": "object",
+      "description": "Engine compatibility",
+      "properties": {
+        "min_version": { "type": "string" },
+        "template_version": { "type": "string" }
+      }
+    },
+    "canvas": {
+      "type": "object",
+      "required": ["width", "height"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 100 },
+        "height": { "type": "integer", "minimum": 100 }
+      }
+    },
+    "layers": {
+      "type": "array",
+      "description": "Unified layer list. All visual elements as Layer. No special keys (background/frame/decorations).",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "path", "anchor", "scale", "max_canvas_ratio", "z_index"],
+        "properties": {
+          "id": { "type": "string" },
+          "type": {
+            "type": "string",
+            "enum": ["background", "subject", "frame", "decoration", "effect", "overlay"]
+          },
+          "path": { "type": "string" },
+          "anchor": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": { "type": "number", "minimum": 0, "maximum": 1 }
+          },
+          "scale": { "type": "number", "exclusiveMinimum": 0 },
+          "max_canvas_ratio": { "type": "number", "minimum": 0, "maximum": 1.5 },
+          "z_index": { "type": "integer" },
+          "fit_mode": {
+            "type": "string",
+            "enum": ["contain", "cover", "none"]
+          },
+          "enabled": { "type": "boolean" },
+          "rotation": { "type": "number" },
+          "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+          "constraints": {
+            "type": "object",
+            "properties": {
+              "safe_area": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "_engine_meta": {
+    "dependency_extraction": {
+      "models": ["pipeline.steps[].model", "pipeline.subject_pipelines.*.steps[].model"],
+      "apis": ["pipeline.steps[].api", "pipeline.subject_pipelines.*.steps[].api"]
+    },
+    "layer_path_extraction": {
+      "array_key": "layers",
+      "path_field": "path"
+    }
+  }
+}

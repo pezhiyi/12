@@ -1,0 +1,19 @@
+{
+  "text": "你你你你您",
+  "inputImage": "data/sessions/23154222/process/composition/compose_with_hat.png",
+  "outputPath": "data/sessions/23154222/output/final_with_hat_fixed.png",
+  "pathType": "circular",
+  "fontSize": 80,
+  "fontFamily": "templates/fonts/AaHuanLeBao-2.ttf",
+  "color": "#fdc4ca",
+  "radius": 95,
+  "centerX": 879,
+  "centerY": 879.5,
+  "direction": "clockwise",
+  "groupSpacing": 25,
+  "charSpacing": 6,
+  "autoAdjust": true,
+  "repeat": true,
+  "groupCount": 6,
+  "designCanvasSize": [1024, 1024]
+}

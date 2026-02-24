@@ -1,0 +1,896 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Template Configuration Schema",
+  "description": "Schema for auto-design template configuration files",
+  "type": "object",
+  "required": ["id", "name", "layouts"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique template identifier",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "name": {
+      "type": "string",
+      "description": "Display name of the template"
+    },
+    "name_en": {
+      "type": "string",
+      "description": "English name of the template"
+    },
+    "version": {
+      "type": "string",
+      "description": "Template version"
+    },
+    "description": {
+      "type": "string",
+      "description": "Template description"
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Template tags for categorization"
+    },
+    "author": {
+      "type": "string",
+      "description": "Template author"
+    },
+    "created": {
+      "type": "string",
+      "description": "Creation date"
+    },
+    "updated": {
+      "type": "string",
+      "description": "Last update date"
+    },
+    "_agent_summary": {
+      "type": "object",
+      "description": "Agent summary and workflow hints",
+      "properties": {
+        "workflow": {
+          "type": "object",
+          "description": "Workflow steps keyed by name",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "action": { "type": "string" },
+              "input": { "type": "string" },
+              "config_path": { "type": "string" },
+              "skip_if": { "type": "string" },
+              "checkpoint": { "$ref": "#/definitions/checkpoint" }
+            }
+          }
+        }
+      }
+    },
+
+    "template_meta": {
+      "type": "object",
+      "description": "Template metadata - tells Agent what type of design this is",
+      "properties": {
+        "category": {
+          "type": "string",
+          "enum": ["pet_customization", "portrait", "product_display", "social_media", "print_design", "general"],
+          "description": "Template category"
+        },
+        "sub_category": {
+          "type": "string",
+          "description": "Sub-category (e.g., circular_portrait, full_body)"
+        },
+        "target_product": {
+          "type": "string",
+          "description": "Target product (e.g., 地毯, 抱枕, 海报)"
+        },
+        "design_style": {
+          "type": "string",
+          "description": "Design style description"
+        },
+        "subject_type": {
+          "type": "string",
+          "enum": ["pet", "person", "product", "generic"],
+          "description": "Expected subject type"
+        },
+        "subject_hint": {
+          "type": "string",
+          "description": "Hint about expected input images"
+        }
+      },
+      "required": ["category", "subject_type"]
+    },
+
+    "canvas": {
+      "type": "object",
+      "description": "Canvas configuration",
+      "properties": {
+        "width": { "type": "integer", "minimum": 100 },
+        "height": { "type": "integer", "minimum": 100 },
+        "shape": {
+          "type": "string",
+          "enum": ["rectangle", "circle", "rounded", "custom"],
+          "description": "Canvas shape type"
+        },
+        "corner_radius": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Corner radius for rounded shape"
+        },
+        "aspect_ratio": { "type": "string" },
+        "background_color": {
+          "type": "string",
+          "description": "Background color (HEX or 'transparent')"
+        },
+        "safe_area": {
+          "type": "object",
+          "properties": {
+            "margin": { "type": "integer", "description": "Margin in pixels" },
+            "margin_percent": { "type": "number", "description": "Margin as percentage (0-1)" },
+            "padding": { "type": "integer" }
+          }
+        }
+      },
+      "required": ["width", "height"]
+    },
+
+    "background": {
+      "type": "object",
+      "description": "Background image configuration (legacy, use layers.background)",
+      "properties": {
+        "path": { "type": "string" },
+        "size": {
+          "type": "array",
+          "items": { "type": "integer" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "type": { "type": "string" },
+        "description": { "type": "string" }
+      }
+    },
+
+    "layers": {
+      "type": "object",
+      "description": "Layer configuration for compositing",
+      "properties": {
+        "order": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Layer rendering order (bottom to top)"
+        },
+        "background": { "$ref": "#/definitions/layer" },
+        "overlay": { "$ref": "#/definitions/layer" },
+        "frame": { "$ref": "#/definitions/layer" },
+        "effects": { "$ref": "#/definitions/layer" },
+        "decorations": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/decoration" }
+        }
+      }
+    },
+
+    "layouts": {
+      "type": "object",
+      "description": "Layout configurations for different subject counts",
+      "properties": {
+        "max_subjects": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12,
+          "description": "Maximum supported subject count"
+        },
+        "supported_counts": {
+          "type": "array",
+          "items": { "type": "integer" },
+          "description": "List of supported subject counts"
+        },
+        "single": { "$ref": "#/definitions/layoutMode" },
+        "double": { "$ref": "#/definitions/layoutMode" },
+        "triple": { "$ref": "#/definitions/layoutMode" },
+        "auto_layout_rules": {
+          "type": "object",
+          "description": "Auto layout rules when no explicit preset exists",
+          "properties": {
+            "strategy": {
+              "type": "string",
+              "enum": ["grid", "circle", "freeform"]
+            },
+            "padding": { "type": "number" },
+            "gap": { "type": "number" },
+            "scale_by_count": {
+              "type": "object",
+              "additionalProperties": { "type": "number" }
+            }
+          }
+        }
+      }
+    },
+
+    "pipeline": {
+      "type": "object",
+      "description": "Processing pipeline - defines Agent execution steps",
+      "properties": {
+        "steps": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/pipelineStep" },
+          "description": "Ordered list of processing steps"
+        },
+        "error_handling": {
+          "type": "object",
+          "properties": {
+            "on_step_fail": {
+              "type": "string",
+              "enum": ["retry", "skip", "abort"]
+            },
+            "max_retries": { "type": "integer", "minimum": 0, "maximum": 5 },
+            "fallback": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+
+    "text": {
+      "type": "object",
+      "description": "Text configuration with multiple headers support",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "default_preset": { "type": "string" },
+        "preset": { "type": "string", "description": "Legacy field, use default_preset" },
+        "default_content": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "style": {
+          "type": "object",
+          "description": "Legacy global style",
+          "properties": {
+            "font_color": { "type": "string" },
+            "stroke_width": { "type": "integer" },
+            "stroke_color": { "type": "string" }
+          }
+        },
+        "headers": {
+          "type": "array",
+          "description": "Multiple text header configurations",
+          "items": { "$ref": "#/definitions/textHeader" }
+        },
+        "presets": {
+          "type": "object",
+          "description": "Named presets combining multiple headers",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "description": { "type": "string" },
+              "headers": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "constraints": {
+      "type": "object",
+      "description": "Placement constraints",
+      "properties": {
+        "general": { "$ref": "#/definitions/constraintBounds" },
+        "circle": { "$ref": "#/definitions/constraintBounds" },
+        "safe_zone": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "margin": { "type": "number" },
+            "description": { "type": "string" }
+          }
+        }
+      }
+    },
+
+    "normalization": {
+      "type": "object",
+      "description": "Visual area normalization parameters for multi-subject",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "factor_clamp": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "scale_clamp": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "circle_factor_clamp": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "visual_area_target": { "type": "number" },
+        "description": { "type": "string" }
+      }
+    },
+
+    "validation": {
+      "type": "object",
+      "description": "Validation rules",
+      "properties": {
+        "subject_ratio": {
+          "type": "object",
+          "properties": {
+            "min": { "type": "number" },
+            "max": { "type": "number" },
+            "description": { "type": "string" }
+          }
+        },
+        "alpha_ratio": {
+          "type": "object",
+          "properties": {
+            "min": { "type": "number" },
+            "max": { "type": "number" },
+            "circle_min": { "type": "number" },
+            "circle_max": { "type": "number" },
+            "description": { "type": "string" }
+          }
+        },
+        "overlap_threshold": { "type": "number" },
+        "max_connected_component_ratio": { "type": "number" },
+        "aspect_ratio": {
+          "type": "object",
+          "properties": {
+            "min": { "type": "number" },
+            "max": { "type": "number" },
+            "circle_min": { "type": "number" },
+            "circle_max": { "type": "number" },
+            "description": { "type": "string" }
+          }
+        },
+        "quality": {
+          "type": "object",
+          "properties": {
+            "min_resolution": {
+              "type": "array",
+              "items": { "type": "integer" },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "max_resolution": {
+              "type": "array",
+              "items": { "type": "integer" },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "min_dpi": { "type": "integer" }
+          }
+        }
+      }
+    },
+
+    "intent_mapping": {
+      "type": "object",
+      "description": "User intent to parameter mapping",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "param": { "type": "string" },
+          "delta": { "type": "number" },
+          "value": {},
+          "target": { "type": "string" }
+        }
+      }
+    },
+
+    "visual_inspection": {
+      "type": "object",
+      "description": "Agent 视觉质量检查配置 - 定义 Agent 在每个检查点需要执行的视觉检查",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "是否启用视觉检查"
+        },
+        "checkpoints": {
+          "type": "object",
+          "description": "检查点配置",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "required": { "type": "boolean", "description": "是否强制执行此检查" },
+              "checklist": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "需要检查的项目列表"
+              },
+              "reference_compare": { "type": "boolean", "description": "是否需要对比参考图" },
+              "reference_image": { "type": "string", "description": "参考图路径模板" },
+              "severity_threshold": {
+                "type": "string",
+                "enum": ["critical", "warning", "info"],
+                "description": "严重程度阈值"
+              },
+              "strict_mode": { "type": "boolean", "description": "是否使用严格模式" },
+              "examples": {
+                "type": "object",
+                "description": "好/坏示例图",
+                "properties": {
+                  "good": { "type": "string" },
+                  "bad": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "image": { "type": "string" },
+                        "issue": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "checklist_definitions": {
+          "type": "object",
+          "description": "检查项定义",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "description": { "type": "string", "description": "检查项描述" },
+              "check_method": { "type": "string", "description": "检查方法说明" },
+              "severity": {
+                "type": "string",
+                "enum": ["critical", "warning", "info"],
+                "description": "严重程度"
+              },
+              "auto_fix": {
+                "type": ["string", "null"],
+                "description": "自动修复策略"
+              }
+            },
+            "required": ["description", "severity"]
+          }
+        }
+      }
+    },
+
+    "retry_strategies": {
+      "type": "object",
+      "description": "结构化重试策略 - 定义 Agent 失败时的重试决策树",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "max_retries": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "最大重试次数"
+          },
+          "escalation": {
+            "type": "array",
+            "description": "分级重试策略",
+            "items": {
+              "type": "object",
+              "properties": {
+                "retry": { "type": "integer", "description": "重试次数" },
+                "action": { "type": "string", "description": "执行的动作" },
+                "description": { "type": "string", "description": "动作说明" },
+                "params": { "type": "object", "description": "动作参数" },
+                "from": { "type": "string", "description": "切换前的配置" },
+                "to": { "type": "string", "description": "切换后的配置" },
+                "strategy": { "type": "string", "description": "使用的策略" },
+                "model": { "type": "string", "description": "使用的模型" },
+                "scale": { "type": "number", "description": "缩放比例" },
+                "bounds": { "type": "string", "description": "边界配置路径" }
+              },
+              "required": ["action", "description"]
+            }
+          },
+          "circuit_breaker": {
+            "type": "object",
+            "description": "熔断配置",
+            "properties": {
+              "trigger": { "type": "string", "description": "触发条件" },
+              "action": { "type": "string", "description": "熔断后的动作" }
+            }
+          }
+        },
+        "required": ["max_retries", "escalation"]
+      }
+    },
+
+    "fix_rules": {
+      "type": "object",
+      "description": "Auto-fix rules for validation errors",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "action": { "type": "string" },
+          "actions": { "type": "array", "items": { "type": "string" } },
+          "default_action": { "type": "string" },
+          "strategy": { "type": "string" },
+          "params": { "type": "object" },
+          "max_attempts": { "type": "integer" },
+          "message": { "type": "string" },
+          "fallback_models": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+
+    "output": {
+      "type": "object",
+      "description": "Output configuration",
+      "properties": {
+        "format": { "type": "string", "enum": ["png", "jpg", "webp"] },
+        "quality": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "resolution": {
+          "type": "object",
+          "properties": {
+            "default": {
+              "type": "array",
+              "items": { "type": "integer" },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "high": {
+              "type": "array",
+              "items": { "type": "integer" },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "print": {
+              "type": "array",
+              "items": { "type": "integer" },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        "naming": {
+          "type": "object",
+          "properties": {
+            "pattern": { "type": "string" },
+            "example": { "type": "string" }
+          }
+        },
+        "watermark": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "text": { "type": "string" },
+            "position": { "type": "string" },
+            "opacity": { "type": "number" }
+          }
+        }
+      }
+    }
+  },
+
+  "definitions": {
+    "layer": {
+      "type": "object",
+      "properties": {
+        "path": { "type": "string" },
+        "z_index": { "type": "integer" },
+        "enabled": { "type": "boolean", "default": true },
+        "anchor": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "scale": { "type": "number" },
+        "rotation": { "type": "number" },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "blend_mode": {
+          "type": "string",
+          "enum": ["normal", "multiply", "screen", "overlay", "soft_light", "hard_light"]
+        },
+        "fit": {
+          "type": "string",
+          "enum": ["cover", "contain", "none"]
+        },
+        "type": { "type": "string" },
+        "description": { "type": "string" }
+      }
+    },
+
+    "decoration": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "path": { "type": "string" },
+        "z_index": { "type": "integer" },
+        "enabled": { "type": "boolean", "default": true },
+        "anchor": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "scale": { "type": "number" },
+        "rotation": { "type": "number" },
+        "opacity": { "type": "number", "minimum": 0, "maximum": 1 }
+      },
+      "required": ["id", "path"]
+    },
+
+    "layoutMode": {
+      "type": "object",
+      "properties": {
+        "subject_a": { "$ref": "#/definitions/subjectLayout" },
+        "subject_b": { "$ref": "#/definitions/subjectLayout" },
+        "subject_c": { "$ref": "#/definitions/subjectLayout" },
+        "global_scale": { "type": "number" },
+        "group_center": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "min_gap": { "type": "number" },
+        "arrangement": {
+          "type": "string",
+          "enum": ["horizontal", "vertical", "triangle", "grid", "grid_2x2", "grid_2x3", "grid_3x3"]
+        }
+      }
+    },
+
+    "subjectLayout": {
+      "type": "object",
+      "properties": {
+        "scale": { "type": "number", "minimum": 0.05, "maximum": 1.0 },
+        "scale_range": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "anchor": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "anchor_bounds": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "array",
+              "items": { "type": "number" },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "y": {
+              "type": "array",
+              "items": { "type": "number" },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        "z_index": { "type": "integer" },
+        "extraction": {
+          "type": "object",
+          "description": "Extraction config for this subject slot (Agent reference)",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": ["auto", "basic", "advanced"],
+              "description": "Extraction mode"
+            },
+            "hint": {
+              "type": "string",
+              "enum": ["fullBody", "head", "auto"],
+              "description": "What to extract"
+            },
+            "recommended_model": {
+              "type": "string",
+              "description": "Recommended extraction model"
+            },
+            "fallback_model": {
+              "type": "string",
+              "description": "Fallback model if recommended fails"
+            },
+            "feather": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Edge feather in pixels"
+            }
+          }
+        }
+      },
+      "required": ["scale", "anchor"]
+    },
+
+    "pipelineStep": {
+      "type": "object",
+      "description": "A single step in the processing pipeline",
+      "required": ["id", "name", "type", "order", "enabled"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique step identifier"
+        },
+        "name": {
+          "type": "string",
+          "description": "Human-readable step name"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["input", "preprocessing", "extraction", "postprocessing", "normalization", "placement", "text", "composition", "output"],
+          "description": "Step type"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Execution order"
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether this step is enabled"
+        },
+        "condition": {
+          "type": "string",
+          "description": "Conditional expression (e.g., 'subject_count > 1')"
+        },
+        "config": {
+          "type": "object",
+          "description": "Step-specific configuration"
+        },
+        "checkpoint": {
+          "$ref": "#/definitions/checkpoint"
+        }
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "description": "Checkpoint config bound to a workflow/pipeline step",
+      "properties": {
+        "name": { "type": "string", "description": "Checkpoint name (e.g., after_extraction)" },
+        "enabled": { "type": "boolean", "description": "Whether this checkpoint is required" },
+        "is_final": { "type": "boolean", "description": "Whether this is the final checkpoint" },
+        "description": { "type": "string", "description": "Human-readable checkpoint description" },
+        "must_check": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Items the Agent must verify"
+        },
+        "must_rollback_if": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Conditions that require rollback"
+        },
+        "forbidden_conclusions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Phrases that are forbidden in conclusions"
+        },
+        "required_output_format": {
+          "type": "string",
+          "description": "Required output format for the checkpoint report"
+        },
+        "reference_image": {
+          "type": "string",
+          "description": "Reference image path (optional)"
+        },
+        "quantitative_check": {
+          "type": "object",
+          "description": "Quantitative targets for placement/area checks",
+          "properties": {
+            "target_center": { "type": ["object", "null"] },
+            "target_area_ratio": { "type": ["number", "null"] },
+            "tolerance": { "type": ["object", "null"] }
+          }
+        }
+      }
+    },
+
+    "textHeader": {
+      "type": "object",
+      "description": "Individual text header configuration",
+      "required": ["id", "type", "text", "style"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for this header"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["circle", "arc", "wave", "line"],
+          "description": "Path type"
+        },
+        "position": {
+          "type": "string",
+          "enum": ["top", "center", "bottom", "left", "right"],
+          "description": "Position hint"
+        },
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "text": {
+          "type": "object",
+          "properties": {
+            "default": { "type": "string" },
+            "placeholder": { "type": "string" },
+            "max_length": { "type": "integer" },
+            "repeat": { "type": "boolean" },
+            "separator": { "type": "string" }
+          },
+          "required": ["default"]
+        },
+        "style": {
+          "type": "object",
+          "properties": {
+            "font": { "type": "string" },
+            "font_size": { "type": "integer", "minimum": 8, "maximum": 200 },
+            "font_weight": { "type": "string", "enum": ["normal", "bold"] },
+            "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "stroke_color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+            "stroke_width": { "type": "integer", "minimum": 0 },
+            "letter_spacing": { "type": "integer" },
+            "shadow": {
+              "type": "object",
+              "properties": {
+                "enabled": { "type": "boolean" },
+                "color": { "type": "string" },
+                "blur": { "type": "number" },
+                "offset": {
+                  "type": "array",
+                  "items": { "type": "number" },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              }
+            }
+          },
+          "required": ["font", "font_size", "color"]
+        },
+        "path": {
+          "type": "object",
+          "properties": {
+            "radius": { "type": "integer", "minimum": 50 },
+            "start_offset": { "type": "integer", "minimum": 0, "maximum": 100 },
+            "end_offset": { "type": "integer", "minimum": 0, "maximum": 100 },
+            "direction": { "type": "string", "enum": ["clockwise", "counterclockwise"] },
+            "arc_angle": { "type": "integer", "minimum": 1, "maximum": 360 },
+            "amplitude": { "type": "integer" },
+            "frequency": { "type": "integer" },
+            "width": { "type": "integer" }
+          }
+        },
+        "transform": {
+          "type": "object",
+          "properties": {
+            "offset_x": { "type": "integer" },
+            "offset_y": { "type": "integer" },
+            "rotation": { "type": "number" },
+            "scale": { "type": "number" }
+          }
+        }
+      }
+    },
+
+    "constraintBounds": {
+      "type": "object",
+      "properties": {
+        "anchor_x": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "anchor_y": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "description": { "type": "string" }
+      }
+    }
+  }
+}

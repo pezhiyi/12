@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Template registry - single source of truth. Loader reads this only, does NOT scan directories.",
+  "version": "2.0",
+  "engine_version": "3.0",
+  "templates": {
+    "template_tpl_1758013611805_lw4s9he4h": {
+      "path": "templates/fresh_blue_pink",
+      "version": "2.0",
+      "engine_version": "3.0",
+      "status": "active",
+      "normalized": false
+    },
+    "template02": {
+      "path": "templates/template02",
+      "version": "1.0",
+      "engine_version": "3.0",
+      "status": "active",
+      "normalized": false
+    },
+    "template_reference_example": {
+      "path": "templates/template_reference_example",
+      "version": "2.1",
+      "engine_version": "3.0",
+      "status": "active",
+      "normalized": false
+    },
+    "snack_circle": {
+      "path": "templates/snack_circle",
+      "version": "2.0",
+      "engine_version": "3.0",
+      "status": "active",
+      "normalized": false
+    },
+    "happy_can_sakura": {
+      "path": "templates/happy_can_sakura",
+      "version": "2.0",
+      "engine_version": "1.0",
+      "status": "active",
+      "normalized": false
+    }
+  }
+}

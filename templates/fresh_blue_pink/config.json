@@ -1,0 +1,378 @@
+{
+  "$schema": "../_schema.json",
+  "id": "template_tpl_1758013611805_lw4s9he4h",
+  "name": "清新蓝粉",
+  "version": "2.0",
+  "description": "清新蓝粉 - 支持 1 主体",
+  "tags": [
+    "清新蓝粉"
+  ],
+  "_agent_summary": {
+    "task_type": "extraction_composition",
+    "extraction_target": "head",
+    "composition_shape": "circle",
+    "text_enabled": true,
+    "max_subjects": 1,
+    "loading": {
+      "base_config": "config.json",
+      "variant_config": "variants/{variant_id}.json",
+      "variant_select_by": "subject_count",
+      "merge_rule": "variant_override_base"
+    },
+    "workflow": {
+      "step_1_init": {
+        "action": "select_variant",
+        "input": "subject_count"
+      },
+      "step_2_extract": {
+        "action": "extraction",
+        "config_path": "layout.subjects[].extraction"
+      },
+      "step_3_normalize": {
+        "action": "normalize",
+        "skip_if": "subject_count == 1"
+      },
+      "step_4_place": {
+        "action": "placement",
+        "config_path": "layout.subjects[]"
+      },
+      "step_5_text": {
+        "action": "render_text",
+        "config_path": "text.headers[]"
+      },
+      "step_6_validate": {
+        "action": "validate",
+        "checklist_path": "agent_notes.quality_checklist"
+      }
+    },
+    "decisions": [
+      {
+        "id": "variant_select",
+        "input_field": "subject_count",
+        "mapping": {
+          "1": "single"
+        }
+      }
+    ],
+    "must_read": [
+      "template_meta",
+      "variants.available",
+      "layout.subjects[]"
+    ],
+    "forbidden": [
+      {
+        "id": "outside_safe_area",
+        "check": "constraints.safe_zone",
+        "action": "clamp_to_bounds"
+      }
+    ]
+  },
+  "template_meta": {
+    "category": "pet_customization",
+    "sub_category": "badge",
+    "target_product": "地毯",
+    "product_type": "地毯",
+    "aliases": [
+      "马卡龙",
+      "粉蓝",
+      "甜甜"
+    ],
+    "design_style": "清新可爱",
+    "subject_type": "pet",
+    "subject_hint": "宠物图片 默认用宠物头像 尽量的圆一点 不要有明显毛躁的边缘和抠图不完全的残留",
+    "features": [
+      "圆形地毯设计图",
+      "圆形文字环绕"
+    ],
+    "template_type": "image_1"
+  },
+  "variants": {
+    "available": [
+      {
+        "id": "single",
+        "file": "variants/single.json",
+        "subject_count": 1,
+        "label": "单主体"
+      }
+    ],
+    "default": "single",
+    "max_subjects": 1,
+    "auto_select": true,
+    "auto_select_rule": "subject_count"
+  },
+  "canvas": {
+    "width": 1024,
+    "height": 1024,
+    "shape": "circle",
+    "background_color": "#fdc4ca",
+    "safe_area": {
+      "margin": 51,
+      "margin_percent": 0.05
+    }
+  },
+  "layers": {
+    "order": [
+      "background",
+      "subjects",
+      "decorations",
+      "frame",
+      "text",
+      "effects"
+    ],
+    "background": {
+      "path": "backgrounds/image-1758013633831-5682.png",
+      "z_index": 0,
+      "fit": "cover",
+      "enabled": true
+    },
+    "frame": {
+      "path": "elements/frames/image-1758013683879-2928.png",
+      "z_index": 5,
+      "enabled": true
+    },
+    "decorations": []
+  },
+  "pipeline": {
+    "steps": [
+      {
+        "id": "subject_1_step_1",
+        "subjectIndex": 1,
+        "order": 1,
+        "timestamp": 1770345844930,
+        "type": "extraction",
+        "category": "抠图",
+        "api": "/api/basic-remove-bg",
+        "name": "背景识别抠图",
+        "params": {
+          "threshold": 0,
+          "backgroundColors": [
+            253,
+            196,
+            202
+          ],
+          "highQuality": true
+        },
+        "result": {
+          "success": true
+        }
+      },
+      {
+        "id": "subject_1_step_2",
+        "subjectIndex": 1,
+        "order": 2,
+        "timestamp": 1770345871951,
+        "type": "editing",
+        "category": "编辑",
+        "api": "/api/flux-2-pro-edit",
+        "name": "语义编辑 (Flux 2 Pro)",
+        "params": {
+          "prompt": "Remove everything except the pet's head—ensure no neck, no body, and no bottom shadow. The pet's head should be completely isolated, with absolutely no part of the neck or body visible in the image. The neck must be fully removed, leaving only the head. If the pet is wearing clothing, remove the parts of the body that are covered by clothing. Preserve all facial features, texture, coloration, and expression exactly; highest priority: do not alter the pet in any way. Ensure the edges of the head are crisp and clear—avoid over-feathering, halos, or soft transitions. If the pet has clearly defined fur layers around the chin and neck, remove any parts of the body or fur that don't follow the natural fur layering. If there are no clear fur layers, the bottom of the pet's head should align with the pet's chin, following the natural shape of the chin area without jagged lines. The fur should be well-defined at the chin area, ensuring a clean separation with no blurring or fading. The pet's head should remain fully within the top portion of the image, with the bottom part dedicated to the background. Completely remove any shadow beneath the head, ensuring a flat, seamless base. Set the background color to a light shade that seamlessly blends with the pet's fur tone, ensuring a natural and smooth transition. All other areas of the image must remain completely unchanged.",
+          "aspectRatio": "match_input_image",
+          "outputFormat": "jpg",
+          "safetyTolerance": 0
+        },
+        "result": {
+          "success": true
+        }
+      },
+      {
+        "id": "subject_1_step_3",
+        "subjectIndex": 1,
+        "order": 3,
+        "timestamp": 1770345881427,
+        "type": "extraction",
+        "category": "抠图",
+        "api": "/api/biref-remove-bg",
+        "name": "BiRefNet抠图",
+        "params": {},
+        "result": {
+          "success": true
+        }
+      }
+    ],
+    "error_handling": {
+      "on_step_fail": "retry",
+      "max_retries": 3,
+      "fallback": null
+    }
+  },
+  "text": {
+    "enabled": true,
+    "default_preset": null,
+    "headers": [
+      {
+        "id": "circular-text-1759394963095-58621",
+        "name": "圆形文字: 示例文字",
+        "type": "circular_path",
+        "enabled": true,
+        "text": {
+          "default": "示例文字",
+          "placeholder": "输入文字",
+          "max_length": 50,
+          "repeat": true,
+          "separator": "",
+          "group_count": 6
+        },
+        "style": {
+          "font": "Aa HuanLe Bao",
+          "font_size": 62,
+          "font_size_range": [
+            12,
+            72
+          ],
+          "color": "#fdc4ca",
+          "font_weight": "normal",
+          "font_style": "normal",
+          "stroke_color": "",
+          "stroke_width": 0,
+          "shadow": null
+        },
+        "path": {
+          "type": "circular",
+          "radius": 409.6,
+          "radius_percent": 80,
+          "start_angle": 0,
+          "direction": "clockwise",
+          "group_count": 6,
+          "group_spacing": 15,
+          "char_spacing": 4,
+          "auto_adjust": true
+        },
+        "position": {
+          "center_x": 512,
+          "center_y": 512
+        },
+        "transform": {
+          "left": 512,
+          "top": 512,
+          "scaleX": 1,
+          "scaleY": 1,
+          "angle": 0,
+          "originX": "center",
+          "originY": "center"
+        },
+        "algorithm": {
+          "use_optimization": true,
+          "total_angle_used": 394.14,
+          "can_fit_circle": true,
+          "char_width_factors": [
+            {
+              "char": "示",
+              "width_factor": 1,
+              "type": "chinese"
+            },
+            {
+              "char": "例",
+              "width_factor": 1,
+              "type": "chinese"
+            },
+            {
+              "char": "文",
+              "width_factor": 1,
+              "type": "chinese"
+            },
+            {
+              "char": "字",
+              "width_factor": 1,
+              "type": "chinese"
+            }
+          ]
+        }
+      }
+    ],
+    "presets_file": "text/presets.json",
+    "presets": {},
+    "color_themes": {
+      "default": {
+        "primary": "#FF69B4",
+        "secondary": "#F5A9B8",
+        "text": "#FFFFFF",
+        "accent": "#FFB6C1"
+      }
+    }
+  },
+  "constraints": {
+    "general": {
+      "anchor_x": [
+        0.2,
+        0.8
+      ],
+      "anchor_y": [
+        0.25,
+        0.75
+      ]
+    },
+    "circle": {
+      "anchor_x": [
+        0.25,
+        0.75
+      ],
+      "anchor_y": [
+        0.3,
+        0.7
+      ]
+    },
+    "safe_zone": {
+      "enabled": true,
+      "margin": 0.05
+    }
+  },
+  "normalization": {
+    "enabled": true,
+    "factor_clamp": [
+      0.75,
+      1.25
+    ],
+    "scale_clamp": [
+      0.65,
+      1
+    ],
+    "visual_area_target": 0.15
+  },
+  "validation": {
+    "subject_ratio": {
+      "min": 0.1,
+      "max": 0.55
+    },
+    "alpha_ratio": {
+      "min": 0.05,
+      "max": 0.6
+    },
+    "overlap_threshold": 0.15,
+    "aspect_ratio": {
+      "min": 0.5,
+      "max": 2
+    },
+    "quality": {
+      "min_resolution": [
+        256,
+        256
+      ],
+      "max_resolution": [
+        4096,
+        4096
+      ]
+    }
+  },
+  "output": {
+    "format": "png",
+    "quality": 95,
+    "resolution": {
+      "default": [
+        1024,
+        1024
+      ],
+      "high": [
+        2048,
+        2048
+      ],
+      "print": [
+        3000,
+        3000
+      ]
+    },
+    "naming": {
+      "pattern": "{session_id}_{variant}_{version}.png"
+    }
+  }
+}

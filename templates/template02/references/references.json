@@ -1,0 +1,84 @@
+{
+  "references": [
+    {
+      "id": "ref_single_simple",
+      "filename": "single_simple.png",
+      "description": "单主体 + 简约风格（仅内圈文字）",
+      "mode": "single",
+      "preset": "simple"
+    },
+    {
+      "id": "ref_single_badge",
+      "filename": "single_badge_full.png",
+      "description": "单主体 + 完整徽章（顶部+内圈+底部）",
+      "mode": "single",
+      "preset": "badge_full",
+      "is_primary": true
+    },
+    {
+      "id": "ref_double_badge",
+      "filename": "double_badge_full.png",
+      "description": "双主体 + 完整徽章（推荐效果）",
+      "mode": "double",
+      "preset": "badge_full"
+    },
+    {
+      "id": "ref_double_circle",
+      "filename": "double_double_circle.png",
+      "description": "双主体 + 双圈文字",
+      "mode": "double",
+      "preset": "double_circle"
+    },
+    {
+      "id": "ref_triple_playful",
+      "filename": "triple_playful.png",
+      "description": "三主体 + 活泼风格",
+      "mode": "triple",
+      "preset": "playful"
+    }
+  ],
+  "presets_showcase": {
+    "simple": {
+      "description": "简约风格",
+      "headers_used": ["header_circle_inner"],
+      "best_for": "简洁场景、单主体"
+    },
+    "badge_top": {
+      "description": "顶部徽章",
+      "headers_used": ["header_top_arc", "header_circle_inner"],
+      "best_for": "强调标题"
+    },
+    "badge_bottom": {
+      "description": "底部徽章",
+      "headers_used": ["header_circle_inner", "header_bottom_arc"],
+      "best_for": "强调副标题或日期"
+    },
+    "badge_full": {
+      "description": "完整徽章",
+      "headers_used": ["header_top_arc", "header_circle_inner", "header_bottom_arc"],
+      "best_for": "正式纪念照、宠物写真"
+    },
+    "double_circle": {
+      "description": "双圈文字",
+      "headers_used": ["header_circle_inner", "header_circle_outer"],
+      "best_for": "装饰性强的设计"
+    },
+    "playful": {
+      "description": "活泼风格",
+      "headers_used": ["header_circle_inner", "header_wave"],
+      "best_for": "生日祝福、儿童照片"
+    },
+    "commemorative": {
+      "description": "纪念风格",
+      "headers_used": ["header_top_arc", "header_circle_inner", "header_bottom_arc", "header_line_subtitle"],
+      "best_for": "纪念日、周年庆"
+    }
+  },
+  "notes": [
+    "参考图展示了模板的目标效果",
+    "每个 preset 对应不同的 headers 组合",
+    "Agent 在介入时应先查看参考图",
+    "用户可通过 preset 名称快速切换风格",
+    "调整时以参考图效果为目标"
+  ]
+}

@@ -1,0 +1,676 @@
+---
+description: Agent 工作流规范 - 设计任务的完整执行指南
+globs:
+alwaysApply: true
+---
+
+# Agent 工作流规范
+
+> Agent 是智能决策者，不是脚本执行器。本文件定义设计任务的完整工作流程。
+
+---
+
+## 一、架构理念
+
+| 角色 | 类比 | 职责 | 特点 |
+|-----|------|------|------|
+| **模板** | 指导手册 | 定义目标、参数范围、约束 | 被动、声明式 |
+| **Skill** | 工具/机器 | 提供可执行能力 | 被动、被调用 |
+| **Agent** | 大脑/决策者 | 理解需求、读手册、选工具、做决策 | 主动、决策式 |
+
+**核心原则：**
+- 模板告诉 Agent "做什么"和"范围是什么"
+- Skill 告诉 Agent "能做什么"和"怎么调用"
+- Agent 决定"具体怎么做"和"用什么参数"
+
+**信息流：**
+
+```
+用户需求 → Agent 理解
+              ↓
+         读取模板配置（pipeline.steps, layout.subjects, constraints）
+              ↓
+         查看参考图（理解目标效果）
+              ↓
+         分析输入图（判断主体特征）
+              ↓
+         决定执行路径和参数
+              ↓
+         调用 Skill 执行
+              ↓
+         检查结果 → 不满意则调整参数重试
+              ↓
+         输出最终结果
+```
+
+---
+
+## 二、Skill 层级结构
+
+Skill 是被动工具，等待 Agent 调用。
+
+```
+.cursor/skills/
+├── 入口层 (Entry)
+│   └── design-orchestrator      # 主编排器（分步执行入口）
+│
+├── 能力层 (Capability) - 被动工具
+│   ├── subject-extraction       # 抠图工具
+│   ├── layer-composition        # 合成工具
+│   ├── text-layout              # 文字渲染工具
+│   ├── image-enhancement        # 图像增强工具
+│   ├── image-generator          # 图像生成/编辑工具
+│   └── visual-analyzer          # 视觉分析工具
+│
+├── 基础层 (Foundation) - 基础服务
+│   ├── order-history-manager    # 版本管理（强制调用）
+│   ├── session-manager          # 会话管理
+│   └── template-loader          # 模板加载
+│
+└── 元层 (Meta)
+    └── skill-creator            # Skill 创建工具
+```
+
+### 调用规则
+
+- 只能依赖同层或下层，禁止循环依赖
+- 通过命令行调用：`python .cursor/skills/{skill}/scripts/{script}.py [参数]`
+- Skill 不做决策，只执行 Agent 指定的操作
+
+---
+
+## 三、Agent 决策职责
+
+### 任务启动时
+
+1. **读取模板配置** - 执行 `--step prepare` 获取完整配置
+2. **查看参考图** - 理解目标效果
+3. **分析输入图** - 判断主体特征
+4. **决定执行路径** - 根据 `pipeline.steps` 确定步骤
+5. **决定参数值** - 根据 `layout.subjects` 范围和图片分析决定 scale/anchor
+
+### 每步执行后
+
+1. **查看输出结果** - 检查质量
+2. **对比参考图** - 确认符合预期
+3. **决定是否调整** - 不满意则调整参数重试
+
+### 最终输出前
+
+1. **查看最终结果** - 检查整体效果
+2. **输出检查清单** - 列出检查结论
+
+### 强制查看图片（重要）
+
+每步执行后，Agent **必须**使用 Read 工具读取输出图片进行视觉检查：
+
+```
+执行步骤 → 返回 output 路径 → Agent 用 Read 读取图片 → 视觉检查 → 决策
+```
+
+**禁止行为**：
+- ❌ 只看返回的 JSON 就继续下一步
+- ❌ 不读取图片就说"看起来不错"
+- ❌ 跳过视觉检查直接执行下一步
+
+**正确做法**：
+- ✅ 收到 output 路径后，立即用 Read 工具读取图片
+- ✅ 观察图片后，给出具体的检查结论
+- ✅ 基于实际看到的图片内容做决策
+
+---
+
+## 四、Skill 能力路由
+
+Agent 根据需求选择合适的 Skill：
+
+| 需求 | 推荐 Skill | 说明 |
+|-----|-----------|------|
+| 移除背景、抠出主体 | `subject-extraction` | 快速、成本低 |
+| 抠特定部位（头部/脸部） | `image-generator` | AI 语义理解 |
+| 智能编辑（换背景+抠图） | `image-generator` | 一站式处理 |
+| 图层合成 | `layer-composition` | 多主体布局 |
+| 文字渲染 | `text-layout` | 路径文字 |
+| 图像增强 | `image-enhancement` | 分辨率提升 |
+
+### ⚠️⚠️⚠️ 合成参数核心规则（最重要）
+
+#### anchor 与 target_center 的区别（必须理解）
+
+| 概念 | 来源 | 含义 | 用途 |
+|------|------|------|------|
+| **anchor** | 模板 `layout.subjects[].anchor` | 主体放置到画布的**哪个位置** | **执行合成时使用** |
+| **target_center** | 检查点 `quantitative_check` | 参考图中主体的**实际位置**（用于验证） | **仅用于检查结果** |
+
+**常见错误**：
+```
+❌ 看到 checkpoint 返回 target_center: (79%, 73%)
+   就把 anchor 改成 (0.79, 0.73)
+   
+✅ 正确做法：使用模板定义的 anchor: [0.5, 0.5]
+   target_center 只用于验证合成后主体位置是否正确
+```
+
+#### 合成参数优先级（强制）
+
+```
+1. 模板默认参数 ← 优先使用
+2. --analyze 分析建议 ← 主体形状特殊时参考
+3. Agent 手动调整 ← 仅当有明确问题时才调整
+```
+
+**禁止行为**：
+- ❌ 看到检查点数据就修改 anchor（检查点是验证用的，不是参数设置）
+- ❌ 随意调整模板定义的核心参数
+- ❌ 不理解参数含义就修改
+
+**正确流程**：
+```
+1. 读取模板默认参数：anchor=[0.5, 0.5], scale=0.62
+2. 首次合成使用模板默认参数
+3. 查看结果
+4. 如果主体超出安全区 → 减小 scale
+5. 如果主体太小 → 增大 scale
+6. anchor 一般不需要修改（模板已经设计好居中）
+```
+
+---
+
+### ⚠️ 图层合成关键：先分析主体再决定 scale
+
+**问题**：模板中的 `scale: 0.62` 是针对圆润形状的主体设计的。如果主体是竖长形状（如有尖耳朵的猫），使用相同的 scale 会导致主体超出安全区域，被文字遮挡。
+
+**解决方案**：合成前先运行 `--analyze` 分析主体：
+
+```bash
+python .cursor/skills/layer-composition/scripts/compose.py \
+  --subjects subject.png --background bg.png --analyze --safe-area 0.65
+```
+
+**Agent 决策流程**：
+1. 运行 `--analyze` 获取 `recommended_scale`
+2. 查看 `shape_type`（tall/square/wide）
+3. 如果主体形状特殊（tall/wide），使用分析得到的 scale 值
+4. 如果主体形状正常（square），使用模板默认 scale
+
+---
+
+### ⚠️ 文字渲染关键参数：designCanvasSize
+
+**问题**：模板中的 `fontSize`、`centerX/Y` 等参数是针对 `canvas.width/height`（如 1024x1024）设计的。当实际背景图尺寸不同（如 1758x1759）时，必须进行缩放。
+
+**解决方案**：调用 `text-layout` 时，必须传入 `designCanvasSize` 参数：
+
+```json
+{
+  "fontSize": 62,
+  "designCanvasSize": [1024, 1024],
+  ...
+}
+```
+
+脚本会自动计算缩放比例：`实际字号 = 设计字号 × (实际画布短边 / 设计画布短边)`
+
+**Agent 检查清单**：
+1. 从模板读取 `canvas.width/height`
+2. 传入 `designCanvasSize: [canvas.width, canvas.height]`
+3. 让脚本自动缩放 fontSize、centerX/Y
+
+---
+
+## 五、指令解析
+
+### 任务类型识别
+
+| 特征 | 任务类型 | 执行方式 |
+|-----|---------|---------|
+| 图片路径 + 模板 | **新建** | 完整 pipeline |
+| 会话ID + 调整词（大一点/往左） | **编辑** | 增量更新 |
+| 会话ID + 新增词（加一个/添加） | **新增** | 创建图层 + 渲染 |
+| 检查/验证/看看 | **验证** | 视觉检查 |
+
+### 操作对象定位
+
+```python
+# 主体定位
+"柯基大一点"     → subjects[0] 或 label="柯基"
+"第一个主体"     → subjects[0]
+
+# 文字定位
+"文字大一点"     → text.headers[0]
+"88 改成 99"     → 定位 content="88" 的文字层
+
+# 装饰定位
+"边框粗一点"     → layers.frame
+"背景换白色"     → layers.background
+```
+
+### 调整幅度映射
+
+| 用户表述 | 调整幅度 | 示例 |
+|---------|---------|------|
+| "一点" | ±5-10% | scale: 0.5 → 0.55 |
+| "稍微" | ±2-5% | scale: 0.5 → 0.525 |
+| "很多"/"大幅" | ±20-30% | scale: 0.5 → 0.65 |
+| 具体数值 | 绝对值 | "0.6" → scale: 0.6 |
+
+### 方向映射
+
+| 用户表述 | 参数 | 调整 |
+|---------|------|------|
+| "往左" | anchor.x | -5% |
+| "往右" | anchor.x | +5% |
+| "往上" | anchor.y | -5% |
+| "往下" | anchor.y | +5% |
+| "居中" | anchor | [0.5, 0.5] |
+
+---
+
+## 六、编辑任务决策流程（重要）
+
+### 编辑前必做：加载上下文
+
+编辑任务开始时，Agent **必须**读取：
+
+```python
+# 1. 读取 state.json - 获取图层信息
+state = load_session_state(session_id)
+# 包含: layers.subjects[].scale/anchor, text_layers, current_output
+
+# 2. 读取历史记录 - 了解之前的操作
+history = load_versions_history(session_id)
+# 包含: 每个版本的 instruction, changes, output
+```
+
+### 判断修改意图 → 决定执行路径
+
+**核心判断：是否需要图片编辑 API？**
+
+```
+用户指令 → Agent 分析意图
+ │
+ ├─ 涉及图片内容修改（颜色/形状/元素增删）
+ │   └─ 路径 A: nano-banana-pro API
+ │       ├─ Agent 优化 prompt
+ │       └─ 可能需要 visual-analyzer 获取精确区域
+ │
+ └─ 不涉及图片内容修改（位置/大小/文字）
+     └─ 路径 B: 直接修改参数
+         └─ Agent 计算新参数值
+```
+
+**判断表：**
+
+| 用户意图 | 需要图片编辑? | 执行路径 |
+|---------|-------------|---------|
+| "帽子换成红色" | **是** | nano-banana-pro API |
+| "加个蝴蝶结" | **是** | nano-banana-pro API |
+| "把耳朵修圆一点" | **是** | nano-banana-pro API |
+| "去掉那个斑点" | **是** | nano-banana-pro API |
+| "大一点" | **否** | 直接改 scale |
+| "往左移" | **否** | 直接改 anchor |
+| "名字改成小花" | **否** | 直接改 text |
+| "文字大一点" | **否** | 直接改 fontSize |
+
+### 路径 A：图片编辑（nano-banana-pro API）
+
+1. **优化 prompt**（基于意图 + 上下文）
+2. **获取精确区域**（可选，用于精确定位）
+
+```bash
+python .cursor/skills/visual-analyzer/scripts/analyze.py \
+  --image output/final.png --session-id xxx
+```
+
+3. **调用 API**（将区域信息写入 prompt）
+
+```bash
+python .cursor/skills/image-generator/scripts/edit.py \
+  --input output/final.png \
+  --prompt "优化后的提示词，包含区域信息..." \
+  --model nano-banana-pro \
+  --out-dir data/sessions/xxx/process/edit
+```
+
+**⚠️ nano-banana-pro 无法输出透明背景！**
+- prompt 中**禁止**写 "transparent background" / "remove background"
+- 如果编辑后需要透明背景 → 必须再用 birefnet 抠图
+
+4. **编辑后判断参数变化**（关键！）
+
+图片编辑后，主体位置/大小可能变化，Agent 需判断是否调整 scale/anchor。
+
+### 路径 B：参数修改（直接修改）
+
+直接调用 compose/text 步骤：
+
+```bash
+# 调大小/位置
+python orchestrate.py --step compose --session-id xxx --scale 0.70 --anchor 0.5,0.5
+
+# 改文字
+python orchestrate.py --step text --session-id xxx --text-b64 "新文字Base64"
+```
+
+---
+
+## 七、增量更新实现
+
+### 实现方式
+
+通过直接调用特定步骤实现增量更新，每个步骤会自动查找上一步的输出文件。
+
+| 指令类型 | 执行步骤 | 自动行为 |
+|---------|---------|---------|
+| 位置/大小调整 | `--step compose` | 自动查找 head_*.png |
+| 文字修改 | `--step text` | 自动查找 compose_*.png |
+| 重新抠图 | `--step extract` | 从 input/ 读取 |
+| 图片编辑 | image-generator API | 使用当前 output |
+
+### 文件自动查找机制
+
+```python
+# step_compose 自动查找最新抠图结果
+extract_files = sorted(Path(session_dir/"process/extraction").glob("head_*.png"))
+input_image = str(extract_files[-1])
+
+# step_text 自动查找最新合成结果
+compose_files = sorted(Path(session_dir/"process/composition").glob("compose_*.png"))
+input_image = str(compose_files[-1])
+```
+
+---
+
+## 八、异常情况处理
+
+Agent 检测到异常时的决策调整：
+
+| Agent 检测项 | 决策调整 |
+|-------------|---------|
+| 图片已透明背景 | → 跳过抠图 |
+| 分辨率极高(>4K) | → 先降采样 |
+| 主体过小/过大 | → 调整缩放 |
+| 背景与主体难区分 | → 升级模型 |
+| 编辑 API 输出 | → 必须重新去背景 |
+
+---
+
+## 九、重试安全保护
+
+### 重试限制
+
+```
+• 单步骤最大重试: 3 次
+• 整个任务最大重试: 5 次
+• 同一问题相同方案: 最多 1 次（必须换方案）
+```
+
+### 升级策略
+
+```
+第 1 次重试: 调整参数（threshold、edge_refinement）
+第 2 次重试: 升级模型（rembg → birefnet）
+第 3 次重试: 换备选方案（subject-extraction → image-generator）
+```
+
+### 熔断条件
+
+触发后停止重试，报告问题：
+- 达到最大重试次数
+- API 连续失败 3 次
+- 预算超出限制
+- 检测到死循环
+
+---
+
+## 十、问题定位与修复
+
+### 问题归因表
+
+| 问题现象 | 问题步骤 | 修复方向 |
+|---------|---------|---------|
+| 主体边缘有残留/毛边 | 抠图 | 调整模型/参数重新抠图 |
+| 主体被裁切/不完整 | 抠图 | 检查输入图，调整抠图范围 |
+| 位置偏移/比例不对 | 合成 | 调整 anchor/scale 参数 |
+| 文字遮挡主体/位置不对 | 文字 | 调整文字位置/大小 |
+| 整体模糊/分辨率低 | 增强 | 调整增强参数 |
+
+### 修复原则
+
+1. **最小回退**：只回退到问题步骤，不重跑整个流程
+2. **参数优先**：先尝试调整参数，参数不行再换模型
+3. **记录修复**：在日志中记录问题原因和修复方案
+4. **验证修复**：修复后重新检查，确认问题已解决
+
+---
+
+## 十一、禁止行为
+
+1. **不跳过模板识别** - 必须先执行 `--step resolve-template`
+2. **不跳过读取模板** - 识别后必须读取 `templates/{id}/config.json`
+3. **不跳过看参考图** - 每步都必须对比参考图
+4. **不盲用默认参数** - scale/anchor 必须根据分析决定
+5. **不一次执行到底** - 必须分步执行，每步检查
+6. **不写死步骤顺序** - 步骤由模板 `pipeline.steps` 定义
+7. **不凭记忆调参** - 参数必须基于模板配置计算
+8. **不随意执行完整流程** - 优先增量更新
+9. **不混淆编辑和新增** - 编辑定位现有图层，新增创建新图层
+10. **不绕过 orchestrate.py 调用底层 skill** - 必须使用 `--step` 参数
+11. **不在命令行直接传中文** - 必须使用 Base64 编码或配置文件
+12. **不自己创建配置文件** - 配置必须由 orchestrate.py 生成
+13. **不直接调用 Skill 脚本** - 会触发 WARNING，必须通过编排器
+14. **不忽略 Skill 的 WARNING** - 如果看到警告，改用推荐命令
+15. **不使用已废弃的 --step extract** - 使用 `--step pipeline-action` 代替
+
+---
+
+## 十二、模板驱动流程（v4.1 新增）
+
+### 强制执行流程
+
+```
+Step 0: 模板识别（必须首先执行）
+    python orchestrate.py --step resolve-template --session-id <id> --template-hint "用户输入"
+                    ↓
+    返回: template_id, config_path, pipeline_steps[]
+                    ↓
+Step 1: Agent 读取模板配置（强制）
+    Read: templates/{template_id}/config.json
+    重点查看: pipeline.steps[], _agent_summary, template_meta
+                    ↓
+Step 2+: 按 pipeline.steps 顺序执行
+    python orchestrate.py --step pipeline-action --session-id <id> --action-id <step_id>
+                    ↓
+    每步检查输出，满意后继续下一步
+```
+
+### Step 0: 模板识别规则
+
+| 场景 | 操作 | 说明 |
+|------|------|------|
+| 已有会话 | 自动从 state.json 读取 template | 无需 --template-hint |
+| 新会话 + 用户指定模板 | 匹配 id/name/aliases | 如 "清新粉蓝" → fresh_blue_pink |
+| 新会话 + 未指定 | 返回可用模板列表 | 让用户选择 |
+
+**匹配优先级**：`id` > `name` > `template_meta.aliases[]`
+
+### Step 1: 强制查看模板
+
+识别模板后，Agent **必须**：
+
+1. **读取模板配置文件**
+   ```
+   templates/{template_id}/config.json
+   ```
+
+2. **查看 pipeline.steps 数组**，了解：
+   - 有几个步骤（按 order 排序）
+   - 每步的 `api` 是什么（如 `/api/basic-remove-bg`）
+   - 每步的 `params` 是什么（特别是 prompt）
+
+3. **按 order 顺序执行** `--step pipeline-action --action-id {step.id}`
+
+### Step 2+: 执行 pipeline 步骤（智能选择 + 参数覆盖）
+
+**核心原则：模板是参考，系统根据图片分析自动选择最优 API/模型**
+
+#### ⚠️ 智能选择机制（v4.2 新增）
+
+系统会根据 **图片难度 + 模板参考**，**自动选择**最优的 API 和模型：
+
+```
+优先级：Agent 覆盖 > 智能选择（图片特征 + 模板参考）> 模板默认
+```
+
+**智能选择逻辑：**
+
+| 图片难度 | 模板是 Flux | 模板是 Nano | 选择理由 |
+|----------|-------------|-------------|----------|
+| **easy** | flux-dev | nano-banana | 简单图片，成本优化 |
+| **medium** | flux-2-pro | nano-banana | 保持模板偏好 |
+| **hard** + 边界模糊 | **nano-banana-pro** | **nano-banana-pro** | 边缘处理能力更强 |
+| **hard** + 边界清晰 | flux-2-pro | nano-banana-pro | 保持模板或升级 Pro |
+
+**关键决策因素：**
+- `fuzzy_boundary`: 头部与身体边界是否模糊
+- `complex_background`: 背景是否复杂
+- `needs_high_edge_quality`: 是否需要高质量边缘处理
+
+**示例**：模板用 Flux，但图片边界模糊 → 智能选择 nano-banana-pro（边缘处理更强）
+
+**智能选择的前提：**
+- 必须先执行 `--step analyze` 进行图片分析
+- 分析结果保存在 `state.json` 的 `image_analysis` 字段
+- `step_pipeline_action` 自动读取并应用推荐
+
+#### Agent 判断流程（简化）
+
+```
+1. 先执行 --step analyze（生成智能推荐）
+   python orchestrate.py --step analyze --session-id 31 --input xxx.png
+                    ↓
+2. 用 --dry-run 查看智能选择结果
+   python orchestrate.py --step pipeline-action --action-id step_2 --dry-run
+   返回：smart_selection（基于图片分析的推荐）
+         smart_prompt（基于图片特征生成的定制化 prompt）
+                    ↓
+3. 决定是否覆盖：
+   - 满意智能选择 → 直接执行（不传任何覆盖参数）
+   - 需要不同模型 → 传 --model-override
+   - 需要不同 prompt → 传 --prompt-b64
+```
+
+#### 命令参数
+
+| 参数 | 说明 | 何时使用 |
+|------|------|---------|
+| `--dry-run` | 返回智能选择 + 模板参考，不执行 | 查看系统会用什么 API/模型 |
+| `--prompt-b64` | 覆盖智能/模板 prompt | Agent 决定完全自定义 |
+| `--model-override` | 覆盖智能选择的模型 | Agent 决定换模型 |
+
+#### 执行示例
+
+```bash
+# 方式1: 先查看智能选择结果（推荐）
+python orchestrate.py --step pipeline-action --session-id 31 --action-id subject_1_step_2 --dry-run
+# 返回 smart_selection.recommended_model、smart_prompt 等
+
+# 方式2: 使用智能选择（推荐 - 自动用图片分析的推荐）
+python orchestrate.py --step pipeline-action --session-id 31 --action-id subject_1_step_2
+# 如果有图片分析，自动用 model_recommendation.edit_model
+# 如果有 generated_prompt，自动用定制化 prompt
+
+# 方式3: Agent 覆盖模型（明确需要不同模型时）
+python orchestrate.py --step pipeline-action --session-id 31 --action-id subject_1_step_2 --model-override flux-2-pro
+
+# 方式4: Agent 覆盖 prompt（明确需要自定义 prompt 时）
+python orchestrate.py --step pipeline-action --session-id 31 --action-id subject_1_step_2 --prompt-b64 "xxx"
+```
+
+#### Agent 判断示例
+
+| 场景 | Agent 分析 | 决策 |
+|------|-----------|------|
+| 图片头身边界清晰 | 模板 prompt 足够 | 使用模板默认 |
+| 图片头身边界模糊 | 需要强调边界处理 | 自定义 prompt 加边界指令 |
+| 用户要求保留耳朵 | 模板 prompt 可能裁剪耳朵 | 自定义 prompt 强调保留 |
+| 图片背景复杂 | 需要更强的模型 | 使用 --model-override |
+
+### API 映射表
+
+| 模板 api | 执行方法 | 说明 |
+|----------|----------|------|
+| `/api/basic-remove-bg` | rembg 抠图 | 基础背景移除 |
+| `/api/flux-kontext-edit` | Flux 编辑 | 语义编辑（使用 params.prompt） |
+| `/api/biref-remove-bg` | BiRefNet 抠图 | 高精度抠图 |
+| `/api/nano-banana` | nano-banana 编辑 | 快速编辑 |
+| `/api/nano-banana-pro` | nano-banana-pro 编辑 | 高质量编辑 |
+
+### 模板路径（固定）
+
+```
+templates/
+├── fresh_blue_pink/
+│   └── config.json          ← Agent 必须读取
+│       ├── pipeline.steps[] ← 定义执行步骤和 API
+│       ├── _agent_summary   ← 定义工作流提示
+│       └── template_meta    ← 定义别名用于匹配
+├── template02/
+│   └── config.json
+└── ...
+```
+
+---
+
+## 十三、编排器使用规范（v4.0）
+
+### 三层架构
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                      入口层 (Entry)                          │
+│  main() → 解析参数 → 路由到执行层                            │
+└─────────────────────────────────────────────────────────────┘
+                              ↓
+┌─────────────────────────────────────────────────────────────┐
+│                      执行层 (Execution)                      │
+│  step_analyze() / step_extract() / step_compose() / ...    │
+│  每个方法职责单一，只做一件事                                 │
+└─────────────────────────────────────────────────────────────┘
+                              ↓
+┌─────────────────────────────────────────────────────────────┐
+│                      基础层 (Foundation)                     │
+│  ConfigManager / StateManager / CheckpointManager          │
+│  统一的配置、状态、检查点管理                                 │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### 正确的调用链
+
+```
+Agent → orchestrate.py --step xxx → Skill 脚本 → Model API
+                 ↑
+        设置 ORCHESTRATOR_CALLER 环境变量
+```
+
+### 调用方式对照
+
+| 场景 | 正确做法 | 错误做法 |
+|-----|---------|---------|
+| 抠图 | `--step extract --session-id xxx` | 直接调用 `extract.py` |
+| 合成 | `--step compose --session-id xxx` | 直接调用 `compose.py` |
+| 文字 | `--step text --session-id xxx` | 直接调用 `path_text.py` |
+
+### 状态文件规范
+
+- 每步执行后，编排器自动更新 `state.json`
+- `current_files` 记录当前有效文件（Agent 编辑时的起点）
+- `pipeline_state` 记录已完成步骤和来源
+
+### 输出文件规范
+
+- 最终输出命名遵循模板 `output.naming.pattern`
+- 中间文件使用序号命名（如 `head_001.png`）
+- 版本提交时生成 `files_manifest.json`
+
+详细规范参见：`docs/SESSION_SPEC.md`

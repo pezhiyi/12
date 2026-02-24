@@ -1,0 +1,440 @@
+{
+  "$schema": "../_schema.json",
+  "id": "snack_circle",
+  "name": "零食圈圈",
+  "version": "2.0",
+  "description": "零食圈圈 - 支持 1 主体",
+  "tags": [
+    "零食圈圈"
+  ],
+  "_agent_summary": {
+    "task_type": "extraction_composition",
+    "extraction_target": "head",
+    "composition_shape": "square",
+    "text_enabled": true,
+    "max_subjects": 1,
+    "loading": {
+      "base_config": "config.json",
+      "variant_config": "variants/{variant_id}.json",
+      "variant_select_by": "subject_count",
+      "merge_rule": "variant_override_base"
+    },
+    "workflow": {
+      "step_1_init": {
+        "action": "select_variant",
+        "input": "subject_count"
+      },
+      "step_2_extract": {
+        "action": "extraction",
+        "config_path": "layout.subjects[].extraction"
+      },
+      "step_3_normalize": {
+        "action": "normalize",
+        "skip_if": "subject_count == 1"
+      },
+      "step_4_place": {
+        "action": "placement",
+        "config_path": "layout.subjects[]"
+      },
+      "step_5_text": {
+        "action": "render_text",
+        "config_path": "text.headers[]"
+      },
+      "step_6_validate": {
+        "action": "validate",
+        "checklist_path": "agent_notes.quality_checklist"
+      }
+    },
+    "decisions": [
+      {
+        "id": "variant_select",
+        "input_field": "subject_count",
+        "mapping": {
+          "1": "single"
+        }
+      }
+    ],
+    "must_read": [
+      "template_meta",
+      "variants.available",
+      "layout.subjects[]"
+    ],
+    "forbidden": [
+      {
+        "id": "outside_safe_area",
+        "check": "constraints.safe_zone",
+        "action": "clamp_to_bounds"
+      }
+    ]
+  },
+  "template_meta": {
+    "category": "pet_customization",
+    "sub_category": "square_layout",
+    "target_product": "地毯",
+    "product_type": "地毯",
+    "aliases": [
+      "水晶绒无毛"
+    ],
+    "design_style": "清新可爱",
+    "subject_type": "pet",
+    "subject_hint": "宠物照片（全身照或半身照均可，正面效果最佳）",
+    "features": [
+      "宠物半身",
+      "露出头"
+    ],
+    "template_type": "image_1"
+  },
+  "variants": {
+    "available": [
+      {
+        "id": "single",
+        "file": "variants/single.json",
+        "subject_count": 1,
+        "label": "单主体"
+      }
+    ],
+    "default": "single",
+    "max_subjects": 1,
+    "auto_select": true,
+    "auto_select_rule": "subject_count"
+  },
+  "canvas": {
+    "width": 1024,
+    "height": 1024,
+    "shape": "square",
+    "background_color": "#FFFFFF",
+    "safe_area": {
+      "margin": 51,
+      "margin_percent": 0.05
+    }
+  },
+  "layers": {
+    "order": [
+      "background",
+      "subjects",
+      "decorations",
+      "frame",
+      "text",
+      "effects"
+    ],
+    "background": {
+      "path": "backgrounds/image-1758092064678-7285.png",
+      "z_index": 0,
+      "fit": "cover",
+      "enabled": true
+    },
+    "frame": {
+      "path": "elements/frames/image-1758092104199-8058.png",
+      "z_index": 5,
+      "enabled": false,
+      "anchor": [0.5, 0.5],
+      "scale": 1.0
+    },
+    "decorations": [
+      {
+        "id": "deco_ice_cream",
+        "path": "elements/frames/image-1758092136410-4009.png",
+        "z_index": 6,
+        "anchor": [0.36, 0.73],
+        "scale": 0.15,
+        "max_canvas_ratio": 1,
+        "enabled": true
+      },
+      {
+        "id": "deco_burger",
+        "path": "elements/frames/image-1758092118099-6575.png",
+        "z_index": 5,
+        "anchor": [0.5, 0.76],
+        "scale": 0.17,
+        "max_canvas_ratio": 1,
+        "enabled": true
+      },
+      {
+        "id": "deco_fries",
+        "path": "elements/frames/image-1758092104199-8058.png",
+        "z_index": 6,
+        "anchor": [0.64, 0.73],
+        "scale": 0.15,
+        "max_canvas_ratio": 1,
+        "enabled": true
+      }
+    ]
+  },
+  "pipeline": {
+    "version": "2.0",
+    "recorded_at": "2026-02-09T10:44:44.356Z",
+    "total_steps": 3,
+    "steps": [
+      {
+        "id": "subject_1_step_1",
+        "name": "背景识别抠图",
+        "type": "extraction",
+        "order": 1,
+        "enabled": true,
+        "api": "/api/basic-remove-bg",
+        "category": "抠图",
+        "model": "851-labs/background-remover",
+        "config": {
+          "backgroundColors": [
+            254,
+            254,
+            254
+          ],
+          "threshold": 0,
+          "highQuality": true,
+          "use_detected_background": true,
+          "detected_background_rgb": [
+            254,
+            254,
+            254
+          ]
+        },
+        "extraction_method": "background_detection",
+        "recorded_data": {
+          "timestamp": 1770632217470,
+          "result": {
+            "success": true
+          },
+          "subject_index": 1
+        }
+      },
+      {
+        "id": "subject_1_step_2",
+        "name": "语义编辑 (Nano-Banana)",
+        "type": "editing",
+        "order": 2,
+        "enabled": true,
+        "api": "/api/flux-kontext-edit",
+        "category": "编辑",
+        "model": "google/nano-banana",
+        "config": {
+          "prompt": "Keep ONLY the pet's head. Remove everything else: body, neck, feet, legs, background, shadows. The output must contain strictly the head—from top of ears to chin/jaw, no neck. Isolate the head with crisp edges. Preserve all facial features, texture, coloration, and expression exactly—do not alter the pet. Set background to a neutral light color. All other areas must be removed.",
+          "outputFormat": "jpg"
+        },
+        "recorded_data": {
+          "timestamp": 1770632244661,
+          "result": {
+            "success": true
+          },
+          "subject_index": 1
+        }
+      },
+      {
+        "id": "subject_1_step_3",
+        "name": "BiRefNet抠图",
+        "type": "extraction",
+        "order": 3,
+        "enabled": true,
+        "api": "/api/biref-remove-bg",
+        "category": "抠图",
+        "model": "birefnet",
+        "config": {},
+        "extraction_method": "birefnet",
+        "recorded_data": {
+          "timestamp": 1770632253760,
+          "result": {
+            "success": true
+          },
+          "subject_index": 1
+        }
+      }
+    ],
+    "subject_pipelines": {
+      "1": {
+        "subject_index": 1,
+        "recorded_at": "2026-02-09T10:44:44.356Z",
+        "step_count": 3,
+        "steps": [
+          {
+            "id": "subject_1_step_1",
+            "name": "背景识别抠图",
+            "type": "extraction",
+            "order": 1,
+            "enabled": true,
+            "api": "/api/basic-remove-bg",
+            "category": "抠图",
+            "model": "851-labs/background-remover",
+            "config": {
+              "backgroundColors": [
+                254,
+                254,
+                254
+              ],
+              "threshold": 0,
+              "highQuality": true,
+              "use_detected_background": true,
+              "detected_background_rgb": [
+                254,
+                254,
+                254
+              ]
+            },
+            "extraction_method": "background_detection",
+            "recorded_data": {
+              "timestamp": 1770632217470,
+              "result": {
+                "success": true
+              },
+              "subject_index": 1
+            }
+          },
+          {
+            "id": "subject_1_step_2",
+            "name": "语义编辑 (Nano-Banana)",
+            "type": "editing",
+            "order": 2,
+            "enabled": true,
+            "api": "/api/flux-kontext-edit",
+            "category": "编辑",
+            "model": "google/nano-banana",
+            "config": {
+              "prompt": "Keep ONLY the pet's head. Remove everything else: body, neck, feet, legs, background, shadows. The output must contain strictly the head—from top of ears to chin/jaw, no neck. Isolate the head with crisp edges. Preserve all facial features, texture, coloration, and expression exactly—do not alter the pet. Set background to a neutral light color. All other areas must be removed.",
+              "outputFormat": "jpg"
+            },
+            "recorded_data": {
+              "timestamp": 1770632244661,
+              "result": {
+                "success": true
+              },
+              "subject_index": 1
+            }
+          },
+          {
+            "id": "subject_1_step_3",
+            "name": "BiRefNet抠图",
+            "type": "extraction",
+            "order": 3,
+            "enabled": true,
+            "api": "/api/biref-remove-bg",
+            "category": "抠图",
+            "model": "birefnet",
+            "config": {},
+            "extraction_method": "birefnet",
+            "recorded_data": {
+              "timestamp": 1770632253760,
+              "result": {
+                "success": true
+              },
+              "subject_index": 1
+            }
+          }
+        ]
+      }
+    },
+    "error_handling": {
+      "on_step_fail": "retry",
+      "max_retries": 3,
+      "fallback": null
+    }
+  },
+  "text": {
+    "enabled": true,
+    "default_preset": "love_header",
+    "headers": [
+      {
+        "id": "header_love",
+        "type": "line",
+        "position": "bottom",
+        "enabled": true,
+        "text": {
+          "default": "LOVE",
+          "placeholder": "自定义文字",
+          "max_length": 20
+        },
+        "style": {
+          "font": "Microsoft YaHei",
+          "font_size": 48,
+          "font_weight": "bold",
+          "color": "#FFFFFF",
+          "stroke_color": "#E85D5D",
+          "stroke_width": 2,
+          "letter_spacing": 8
+        },
+        "transform": {
+          "offset_x": 0,
+          "offset_y": 40
+        }
+      }
+    ],
+    "presets": {
+      "love_header": {
+        "description": "底部 LOVE 文字",
+        "headers": ["header_love"]
+      }
+    }
+  },
+  "constraints": {
+    "general": {
+      "anchor_x": [
+        0.2,
+        0.8
+      ],
+      "anchor_y": [
+        0.25,
+        0.75
+      ]
+    },
+    "safe_zone": {
+      "enabled": true,
+      "margin": 0.05
+    }
+  },
+  "normalization": {
+    "enabled": true,
+    "factor_clamp": [
+      0.75,
+      1.25
+    ],
+    "scale_clamp": [
+      0.65,
+      1
+    ],
+    "visual_area_target": 0.15
+  },
+  "validation": {
+    "subject_ratio": {
+      "min": 0.1,
+      "max": 0.55
+    },
+    "alpha_ratio": {
+      "min": 0.05,
+      "max": 0.6
+    },
+    "overlap_threshold": 0.15,
+    "aspect_ratio": {
+      "min": 0.5,
+      "max": 2
+    },
+    "quality": {
+      "min_resolution": [
+        256,
+        256
+      ],
+      "max_resolution": [
+        4096,
+        4096
+      ]
+    }
+  },
+  "output": {
+    "format": "png",
+    "quality": 95,
+    "resolution": {
+      "default": [
+        1024,
+        1024
+      ],
+      "high": [
+        2048,
+        2048
+      ],
+      "print": [
+        3000,
+        3000
+      ]
+    },
+    "naming": {
+      "pattern": "{session_id}_{variant}_{version}.png"
+    }
+  }
+}

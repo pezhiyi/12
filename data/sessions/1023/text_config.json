@@ -1,0 +1,18 @@
+{
+  "text": "LOVE LOVE LOVE",
+  "inputImage": "D:/V1/auto_design_v1.1/data/sessions/1023/process/composition/compose_005.png",
+  "outputPath": "D:/V1/auto_design_v1.1/data/sessions/1023/output/final.png",
+  "pathType": "circular",
+  "radius": 80,
+  "direction": "clockwise",
+  "groupCount": 6,
+  "groupSpacing": 15,
+  "charSpacing": 4,
+  "startAngle": 0,
+  "autoAdjust": true,
+  "repeat": true,
+  "fontSize": 106,
+  "fontFamily": "templates/fonts/AaHuanLeBao-2.ttf",
+  "color": "#fdc4ca",
+  "strokeWidth": 0
+}

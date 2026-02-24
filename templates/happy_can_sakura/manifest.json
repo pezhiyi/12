@@ -1,0 +1,24 @@
+{
+  "id": "happy_can_sakura",
+  "version": "2.0",
+  "engine_compatible": true,
+  "dependencies_ok": true,
+  "dependencies": {
+    "models": [
+      "birefnet",
+      "google/nano-banana"
+    ],
+    "apis": [
+      "/api/biref-remove-bg",
+      "/api/flux-kontext-edit",
+      "/api/semantic-edit-generate"
+    ]
+  },
+  "imported_at": "2026-02-21T05:42:42.623051Z",
+  "checksum": "c239ec7502f0ad3f",
+  "engine_version": "1.0",
+  "resource_normalization": {
+    "resized_count": 0,
+    "resized_paths": []
+  }
+}
